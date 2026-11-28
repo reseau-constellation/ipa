@@ -2422,6 +2422,7 @@ export class Nuées extends ObjetConstellation<
           ...t,
           données: t.données.map((d) => ({
             idBd: d.idBd,
+            auteurs: d.auteurs.filter((a) => a.accepté),
             id: d.données.id,
             ...d.données.données,
           })),

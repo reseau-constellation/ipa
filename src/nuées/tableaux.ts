@@ -30,6 +30,7 @@ import type {
   FiltresDonnées,
   DonnéesTableauNuéeExportées,
 } from "@constl/interface/nuées";
+import type { InfoAuteur } from "@constl/interface/objets";
 
 export type ServicesNécessairesTableauxNuées = ServicesNécessairesTableaux & {
   bds: Bds;
@@ -247,25 +248,27 @@ export class TableauxNuées extends Tableaux {
         fSuivreBranche: Suivi<DonnéesRangéeNuée[]>;
       }) => {
         const info: {
-          données?: DonnéesRangéeNuée[];
+          données?: Omit<DonnéesRangéeNuée, "auteurs">[];
           règles?: FonctionValidation[];
+          auteurs?: InfoAuteur[];
         } = {};
 
         const fFinale = async () => {
-          const { données, règles } = info;
-          if (données) {
+          const { données, règles, auteurs } = info;
+          if (données && auteurs) {
+            const donnéesAvecAuteurs = données.map((d) => ({ ...d, auteurs }));
             if (filtresDonnées.exclureAvecErreursDonnées && règles) {
               const idsDonnéesErronnées = règles
                 .map((r) => r(données.map((d) => d.données)))
                 .flat()
                 .map((e) => e.id);
               return await fSuivreBranche(
-                données.filter(
+                donnéesAvecAuteurs.filter(
                   (d) => !idsDonnéesErronnées.includes(d.données.id),
                 ),
               );
             } else {
-              return await fSuivreBranche(données);
+              return await fSuivreBranche(donnéesAvecAuteurs);
             }
           }
         };
@@ -297,6 +300,15 @@ export class TableauxNuées extends Tableaux {
           clefsSelonVariables,
         });
         àOublier.push(oublierDonnées);
+
+        const oublierAuteurs = await bds.suivreAuteurs({
+          idBd,
+          f: async (auteurs) => {
+            info.auteurs = auteurs;
+            await fFinale();
+          },
+        });
+        àOublier.push(oublierAuteurs);
 
         return async () => {
           await Promise.allSettled(àOublier.map((f) => f()));
@@ -353,7 +365,7 @@ export class TableauxNuées extends Tableaux {
         const documentsMédias: Set<string> = new Set();
 
         const donnéesFormattées: DonnéesRangéeNuée[] = await Promise.all(
-          données.map(async ({ idBd, données: { données, id } }) => {
+          données.map(async ({ idBd, données: { données, id }, auteurs }) => {
             const donnéesFormattées = await this.formaterÉlément({
               élément: données,
               documentsMédias,
@@ -372,6 +384,7 @@ export class TableauxNuées extends Tableaux {
                   ]),
                 ),
               },
+              auteurs,
             };
           }),
         );

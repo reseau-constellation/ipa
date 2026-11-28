@@ -34,7 +34,7 @@
     "versioner": "pnpm genversion  --es6 --semi src/version.ts"
   },
   "devDependencies": {
-    "@constl/interface": "1.0.5",
+    "@constl/interface": "1.0.6",
     "@constl/utils-tests": "^2.3.4",
     "@eslint/js": "^10.0.1",
     "@libp2p/interface": "^3.4.0",

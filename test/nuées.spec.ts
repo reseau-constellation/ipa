@@ -1838,6 +1838,13 @@ describe("Nuées", function () {
       élémentsNuées = éléments.map((élément, i) => ({
         idBd,
         données: { id: idsÉléments[i], données: élément },
+        auteurs: [
+          {
+            idCompte: idsComptes[0],
+            accepté: true,
+            rôle: MODÉRATRICE,
+          },
+        ],
       }));
 
       // La deuxième bd existe sur un autre compte
@@ -1853,6 +1860,13 @@ describe("Nuées", function () {
       élémentsNuéesPDDL = éléments.map((élément, i) => ({
         idBd: idBdPDDL,
         données: { id: idsÉlémentsPDDL[i], données: élément },
+        auteurs: [
+          {
+            idCompte: idsComptes[1],
+            accepté: true,
+            rôle: MODÉRATRICE,
+          },
+        ],
       }));
 
       // Ajouter une autre nuée (indisponible) aux bds
@@ -1938,7 +1952,7 @@ describe("Nuées", function () {
       const réf: DonnéesRangéeNuée[] = [
         ...élémentsNuées,
         ...élémentsNuéesPDDL,
-      ].map(({ idBd, données: { id, données } }) => ({
+      ].map(({ idBd, données: { id, données }, auteurs }) => ({
         idBd,
         données: {
           id,
@@ -1946,6 +1960,7 @@ describe("Nuées", function () {
             [idVariable]: données[idColonne],
           },
         },
+        auteurs,
       }));
 
       const données = await obtenir<DonnéesRangéeNuée[]>(
@@ -2002,6 +2017,7 @@ describe("Nuées", function () {
     describe("persistance données", function () {
       let fermerConstlTest: Oublier;
       let constlsTest: Constellation[];
+      let idsComptesTest: string[];
 
       before(async () => {
         ({ constls: constlsTest, fermer: fermerConstlTest } =
@@ -2009,6 +2025,9 @@ describe("Nuées", function () {
             n: 2,
             persistante: true,
           }));
+        idsComptesTest = await Promise.all(
+          constlsTest.map((c) => c.compte.obtIdCompte()),
+        );
       });
 
       after(async () => {
@@ -2060,6 +2079,13 @@ describe("Nuées", function () {
         réf = éléments.map((élément, i) => ({
           idBd,
           données: { id: idsÉléments[i], données: élément },
+          auteurs: [
+            {
+              idCompte: idsComptesTest[1],
+              accepté: true,
+              rôle: MODÉRATRICE,
+            },
+          ],
         }));
       });
 
@@ -2120,6 +2146,7 @@ describe("Nuées", function () {
     describe("transmission données", function () {
       let fermerConstlTest: Oublier;
       let constlsTest: Constellation[];
+      let idsComptesTest: string[];
 
       before(async () => {
         ({ constls: constlsTest, fermer: fermerConstlTest } =
@@ -2127,6 +2154,9 @@ describe("Nuées", function () {
             n: 2,
             persistante: true,
           }));
+        idsComptesTest = await Promise.all(
+          constlsTest.map((c) => c.compte.obtIdCompte()),
+        );
       });
 
       after(async () => {
@@ -2181,6 +2211,13 @@ describe("Nuées", function () {
         réf = éléments.map((élément, i) => ({
           idBd,
           données: { id: idsÉléments[i], données: élément },
+          auteurs: [
+            {
+              idCompte: idsComptesTest[1],
+              accepté: true,
+              rôle: MODÉRATRICE,
+            },
+          ],
         }));
       });
 
@@ -4137,6 +4174,13 @@ describe("Nuées", function () {
         élémentsPourNuéeParent = élémentsBdNuéeParent.map((élément, i) => ({
           idBd: idBdNuéeParent,
           données: { id: idsÉlémentsBdNuéeParent[i], données: élément },
+          auteurs: [
+            {
+              idCompte: idsComptes[0],
+              accepté: true,
+              rôle: MODÉRATRICE,
+            },
+          ],
         }));
 
         const élémentsBdNuée: ÉlémentDonnéesTableau[] = [
@@ -4155,6 +4199,13 @@ describe("Nuées", function () {
         élémentsPourNuée = élémentsBdNuée.map((élément, i) => ({
           idBd: idBdNuée,
           données: { id: idsÉlémentsBdNuée[i], données: élément },
+          auteurs: [
+            {
+              idCompte: idsComptes[0],
+              accepté: true,
+              rôle: MODÉRATRICE,
+            },
+          ],
         }));
 
         const élémentsBdNuéeEnfant: ÉlémentDonnéesTableau[] = [
@@ -4174,6 +4225,13 @@ describe("Nuées", function () {
         élémentsPourNuéeEnfant = élémentsBdNuéeEnfant.map((élément, i) => ({
           idBd: idBdNuéeEnfant,
           données: { id: idsÉlémentsBdNuéeEnfant[i], données: élément },
+          auteurs: [
+            {
+              idCompte: idsComptes[0],
+              accepté: true,
+              rôle: MODÉRATRICE,
+            },
+          ],
         }));
       });
 
@@ -4753,6 +4811,7 @@ describe("Nuées", function () {
             [idColFichier]: idc,
             idBd,
             id: idsÉléments[0],
+            auteurs: [idsComptes[0]],
           },
         ];
         expect(
@@ -4891,6 +4950,7 @@ describe("Nuées", function () {
             ...rangée,
             idBd,
             id: idsÉléments[i],
+            auteurs: [idsComptes[0]],
           })),
         });
       });
