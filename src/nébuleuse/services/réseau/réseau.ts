@@ -51,7 +51,7 @@ import type {
   MessageRéseauAvecExpéditeur,
 } from "./messages.ts";
 import type { ServicesNécessairesDonnées } from "../services.ts";
-import type { Libp2pEvents, Stream } from "@libp2p/interface";
+import type { Libp2pEvents, Peer, Stream } from "@libp2p/interface";
 import type { JSONSchemaType } from "ajv";
 import type { OptionsAppli, ServicesAppli } from "../../appli/appli.ts";
 
@@ -187,6 +187,7 @@ export class ServiceRéseau extends ServiceDonnéesAppli<
       this.signaleurArrêt = new AbortController();
 
     await this.restaurerBloquésPrivé();
+
     type ServicePotentiellementAvecRésolveurConfiance = ServiceAppli & {
       [RÉSOLVEUR_CONFIANCE]?: RésolveurConfianceRéseau;
     };
@@ -206,6 +207,30 @@ export class ServiceRéseau extends ServiceDonnéesAppli<
     const orbite = this.service("orbite");
 
     const signal = this.signaleurArrêt.signal;
+
+    // À faire : créer un gestionnaire de pairs plus idiomatique et efficace
+    const reconnecter = async () => {
+      const pairsConnus = (await libp2p.peerStore.all()).filter((p) =>
+        p.addresses.some((a) =>
+          a.multiaddr.getComponents().find(({ name }) => name === "p2p"),
+        ),
+      );
+
+      const connexions = libp2p.getPeers().map((p) => p.toString());
+      const déjàConnecté = (pair: Peer) => {
+        return connexions.some((id) => id.toString() === pair.id.toString());
+      };
+      for (const connu of pairsConnus) {
+        if (!déjàConnecté(connu)) {
+          // À faire : gérer async
+          libp2p
+            .dial(connu.id, { signal: this.signaleurArrêt.signal })
+            .catch(faisRien);
+        }
+      }
+    };
+    const chronoReconnecteur = setInterval(reconnecter, 3000);
+    reconnecter();
 
     const traiterIdentitéCompte = async ({
       message,
@@ -363,6 +388,7 @@ export class ServiceRéseau extends ServiceDonnéesAppli<
       });
 
     const oublier = async () => {
+      clearInterval(chronoReconnecteur);
       if (idTopologie) libp2p.unregister(idTopologie);
       await libp2p.unhandle([PROTOCOLE_NÉBULEUSE]);
     };

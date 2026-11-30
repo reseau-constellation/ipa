@@ -70,25 +70,6 @@ export class ServiceLibp2p<
 
     const libp2p = (await this.service("hélia").hélia()).libp2p;
 
-    // À faire : créer un gestionnaire de pairs plus idiomatique et efficace
-    const reconnecter = async () => {
-      const pairsConnus = (await libp2p.peerStore.all()).filter(
-        (p) => p.addresses.length > 0,
-      );
-      const connexions = libp2p.getPeers().map((p) => p.toString());
-
-      for (const connu of pairsConnus) {
-        if (!connexions.some((id) => id.toString() === connu.id.toString())) {
-          // À faire : gérer async
-          libp2p
-            .dial(connu.id, { signal: this.signaleurArrêt.signal })
-            .catch(faisRien);
-        }
-      }
-    };
-    const chrono = setInterval(reconnecter, 3000);
-    reconnecter();
-
     const déconnecterWebRTC = async ({
       detail: idPair,
     }: {
@@ -116,7 +97,6 @@ export class ServiceLibp2p<
       this.estDémarré = {
         oublierÉvénements,
       };
-    this.estDémarré.oublierReconnecteur = () => clearInterval(chrono);
 
     return await super.démarrer();
   }
