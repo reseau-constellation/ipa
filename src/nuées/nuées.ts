@@ -1873,11 +1873,13 @@ export class Nuées extends ObjetConstellation<
     f,
     héritage,
     filtres,
+    idCompte,
   }: {
     idNuée: string;
     f: Suivi<string[]>;
     héritage?: Héritage;
     filtres?: FiltresBds;
+    idCompte?: string;
   }): Promise<Oublier> {
     const àOublier: Oublier[] = [];
     const bds = this.service("bds");
@@ -2047,6 +2049,7 @@ export class Nuées extends ObjetConstellation<
     const { oublier: oublierRecherche } = await bds.recherche.selonObjectif({
       fObjectif,
       f: async (résultats) => await f(résultats.map((r) => r.id)),
+      idCompte,
     });
 
     return async () => {
