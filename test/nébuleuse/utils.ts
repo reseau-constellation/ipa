@@ -155,6 +155,8 @@ export const créerNébuleusesLocales = async <
 }> => {
   options ??= {};
   options.services ??= {};
+  options.options ??= {};
+  options.options.mode ??= "dév";
 
   let dossierBase: string;
   let effacer: () => void;
