@@ -133,7 +133,6 @@ export const créerConstellation = <
   opts: OptionsConstellation<L> = {},
   avecMandataire = true,
 ): Constellation<L> => {
-  opts = Object.assign({}, { nomAppli: "constellation", mode: "prod" }, opts);
   if (!avecMandataire) return new Constellation<L>(opts);
   if (isWebWorker) {
     console.warn(
