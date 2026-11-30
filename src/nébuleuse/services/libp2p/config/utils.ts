@@ -127,7 +127,7 @@ export const découvertePairs = (
 ): Exclude<Libp2pOptions["peerDiscovery"], undefined> => {
   const découverte: Libp2pOptions["peerDiscovery"] = [
     pubsubPeerDiscovery({
-      interval: 1000,
+      interval: config.mode === "dév" ? 1000 : 10000,  // Plus fréquent en mode développement pour accélérer les tests
       topics: config.sujetsDécouvertePairsPubSub, // par défaut : ['_peer-discovery._p2p._pubsub']
       listenOnly: false,
     }),
