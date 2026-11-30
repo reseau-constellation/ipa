@@ -130,7 +130,7 @@ export class Constellation<
 export const créerConstellation = <
   L extends ServicesLibp2pNébuleuse = ServicesLibp2pNébuleuse,
 >(
-  opts: OptionsConstellation<L>,
+  opts: OptionsConstellation<L> = {},
   avecMandataire = true,
 ): Constellation<L> => {
   opts = Object.assign({}, { nomAppli: "constellation", mode: "prod" }, opts);
