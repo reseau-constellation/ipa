@@ -206,6 +206,9 @@ importers:
       '@constl/bohr-db':
         specifier: ^2.3.1
         version: 2.3.1(react-native@0.88.1(@babel/core@7.29.13(supports-color@10.2.2))(react@19.3.1)(supports-color@10.2.2))(supports-color@10.2.2)
+      '@constl/interface':
+        specifier: 1.0.6
+        version: 1.0.6
       '@constl/mandataire':
         specifier: ^3.3.0
         version: 3.3.0
@@ -486,9 +489,6 @@ importers:
         specifier: ^2.0.1
         version: 2.0.1
     devDependencies:
-      '@constl/interface':
-        specifier: 1.0.6
-        version: 1.0.6
       '@constl/utils-tests':
         specifier: ^2.3.4
         version: 2.3.4(react-native@0.88.1(@babel/core@7.29.13(supports-color@10.2.2))(react@19.3.1)(supports-color@10.2.2))(supports-color@10.2.2)
