@@ -1,4 +1,3 @@
-import { faisRien } from "@constl/utils-ipa";
 import { ServiceAppli } from "../../appli/index.ts";
 import { STATUTS } from "../../appli/consts.ts";
 
