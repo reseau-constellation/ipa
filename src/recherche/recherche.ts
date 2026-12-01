@@ -1,6 +1,6 @@
 import { ignorerNonDéfinis, suivreDeFonctionListe } from "@constl/utils-ipa";
 import { moyenne } from "../utils.ts";
-import { dédupliquer, stabiliser } from "../nébuleuse/utils.ts";
+import { stabiliser } from "../nébuleuse/utils.ts";
 import { cacheSuivi } from "../nébuleuse/cache.ts";
 import {
   EstimateurAsymptoteTemps,
@@ -70,7 +70,7 @@ export class Recherche<S extends ServicesNécessairesRecherche> {
     let résultats: RésultatAvecProfondeur[] = [];
     let ajusterProfondeurStable: Suivi<number> | undefined = undefined;
 
-    // Si on veut stabiliser fFinale, il faudra inclure `n` dans ses paramètres
+    // Si on veut dédupliquer fFinale, il faudra inclure `n` dans ses paramètres
     const fFinale = async (résultats: RésultatAvecProfondeur[]) => {
       const résultatsOrdonnés = résultats.toSorted(
         (a, b) => b.score - a.score, // Ordre décroissant
