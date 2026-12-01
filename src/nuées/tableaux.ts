@@ -29,6 +29,7 @@ import type {
   FiltresBds,
   FiltresDonnées,
   DonnéesTableauNuéeExportées,
+  DonnéesRangéeNuéeExportée,
 } from "@constl/interface/nuées";
 import type { InfoAuteur } from "@constl/interface/objets";
 
@@ -364,7 +365,7 @@ export class TableauxNuées extends Tableaux {
           );
         const documentsMédias: Set<string> = new Set();
 
-        const donnéesFormattées: DonnéesRangéeNuée[] = await Promise.all(
+        const donnéesFormattées: DonnéesRangéeNuéeExportée[] = await Promise.all(
           données.map(async ({ idBd, données: { données, id }, auteurs }) => {
             const donnéesFormattées = await this.formaterÉlément({
               élément: données,
@@ -384,7 +385,7 @@ export class TableauxNuées extends Tableaux {
                   ]),
                 ),
               },
-              auteurs,
+              auteurs: auteurs.filter(a=>a.accepté).map(a=>a.idCompte),
             };
           }),
         );

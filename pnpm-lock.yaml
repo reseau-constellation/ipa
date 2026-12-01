@@ -207,8 +207,8 @@ importers:
         specifier: ^2.3.1
         version: 2.3.1(react-native@0.88.1(@babel/core@7.29.13(supports-color@10.2.2))(react@19.3.1)(supports-color@10.2.2))(supports-color@10.2.2)
       '@constl/interface':
-        specifier: 1.0.6
-        version: 1.0.6
+        specifier: 1.1.0
+        version: 1.1.0
       '@constl/mandataire':
         specifier: ^3.3.0
         version: 3.3.0
@@ -1100,8 +1100,8 @@ packages:
   '@constl/bohr-db@2.3.1':
     resolution: {integrity: sha512-fY01DbdMtdmvq3c9+PWDAD6I0eH8/dmBRAzbC32ZzLofxlNHLtkEWhVhpe7OUCW8WSy4llK5kskSR8pE7ZPfOQ==}
 
-  '@constl/interface@1.0.6':
-    resolution: {integrity: sha512-EpUEq/JBrqCtAfYx78PBv181U+/lGu4SFdAu+HG4FcF+RjCFypZoob7yai2nOon9uG5wQtjdB57j0aRUMHigNA==}
+  '@constl/interface@1.1.0':
+    resolution: {integrity: sha512-p6YwUn8JdoJp8SXEhZ8eUGb1iGzN0nK9T4+F9bTOITMhODwxmBpCORcOejPOTmv/3faWxH2fQYXjMe4TJLSzgA==}
     engines: {node: '>=20'}
 
   '@constl/mandataire@3.3.0':
@@ -9036,7 +9036,7 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@constl/interface@1.0.6':
+  '@constl/interface@1.1.0':
     dependencies:
       genversion: 3.2.0
 

@@ -95,7 +95,7 @@
     "@chainsafe/libp2p-yamux": "^8.0.1",
     "@chriscdn/promise-semaphore": "^4.0.1",
     "@constl/bohr-db": "^2.3.1",
-    "@constl/interface": "1.0.6",
+    "@constl/interface": "1.1.0",
     "@constl/mandataire": "^3.3.0",
     "@constl/utils-ipa": "3.2.0",
     "@e965/xlsx": "^0.20.3",

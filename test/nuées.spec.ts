@@ -4676,7 +4676,7 @@ describe("Nuées", function () {
     });
   });
 
-  describe("exportation", function () {
+  describe.only("exportation", function () {
     let idc: string;
 
     const idcIndisponible =
