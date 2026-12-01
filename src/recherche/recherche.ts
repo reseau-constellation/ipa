@@ -70,7 +70,8 @@ export class Recherche<S extends ServicesNécessairesRecherche> {
     let résultats: RésultatAvecProfondeur[] = [];
     let ajusterProfondeurStable: Suivi<number> | undefined = undefined;
 
-    const fFinale = dédupliquer(25)(async (
+    // Si on veut stabiliser fFinale, il faudra inclure `n` dans ses paramètres
+    const fFinale = (async (
       résultats: RésultatAvecProfondeur[],
     ) => {
       const résultatsOrdonnés = résultats.toSorted(
