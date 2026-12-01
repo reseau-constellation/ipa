@@ -71,9 +71,7 @@ export class Recherche<S extends ServicesNécessairesRecherche> {
     let ajusterProfondeurStable: Suivi<number> | undefined = undefined;
 
     // Si on veut stabiliser fFinale, il faudra inclure `n` dans ses paramètres
-    const fFinale = (async (
-      résultats: RésultatAvecProfondeur[],
-    ) => {
+    const fFinale = async (résultats: RésultatAvecProfondeur[]) => {
       const résultatsOrdonnés = résultats.toSorted(
         (a, b) => b.score - a.score, // Ordre décroissant
       );
@@ -85,7 +83,7 @@ export class Recherche<S extends ServicesNécessairesRecherche> {
       // Ne PAS utiliser `await` ci-dessous. Ça bloque le retour pour 2 secondes en raison
       // de la fonction stabilisée
       ajusterProfondeurStable?.(profondeurDésirée);
-    });
+    };
 
     // Estimateur sommes scores sur n éventuelles par profondeur
     const estimateursSommesScores: Map<number, EstimateurAsymptoteTemps> =
