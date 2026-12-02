@@ -365,30 +365,35 @@ export class TableauxNuées extends Tableaux {
           );
         const documentsMédias: Set<string> = new Set();
 
-        const donnéesFormattées: DonnéesRangéeNuéeExportée[] = await Promise.all(
-          données.map(async ({ idBd, données: { données, id }, auteurs }) => {
-            const donnéesFormattées = await this.formaterÉlément({
-              élément: données,
-              documentsMédias,
-              colonnes,
-              langues,
-              traducs,
-            });
-            return {
-              idBd,
-              données: {
-                id,
-                données: Object.fromEntries(
-                  Object.entries(donnéesFormattées).map(([idCol, données]) => [
-                    nomsColonnes[idCol] || idCol,
-                    données,
-                  ]),
-                ),
-              },
-              auteurs: auteurs.filter(a=>a.accepté).map(a=>a.idCompte),
-            };
-          }),
-        );
+        const donnéesFormattées: DonnéesRangéeNuéeExportée[] =
+          await Promise.all(
+            données.map(async ({ idBd, données: { données, id }, auteurs }) => {
+              const donnéesFormattées = await this.formaterÉlément({
+                élément: données,
+                documentsMédias,
+                colonnes,
+                langues,
+                traducs,
+              });
+              return {
+                idBd,
+                données: {
+                  id,
+                  données: Object.fromEntries(
+                    Object.entries(donnéesFormattées).map(
+                      ([idCol, données]) => [
+                        nomsColonnes[idCol] || idCol,
+                        données,
+                      ],
+                    ),
+                  ),
+                },
+                auteurs: auteurs
+                  .filter((a) => a.accepté)
+                  .map((a) => a.idCompte),
+              };
+            }),
+          );
 
         const nomTableau =
           langues && nomsTableau

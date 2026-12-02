@@ -4863,9 +4863,9 @@ describe("Nuées", function () {
             [idColFichier]: idc,
             id: éléments[0],
             idBd: idBdNuéeIndisponible,
-            auteurs: [idsComptes[0]]
+            auteurs: [idsComptes[0]],
           },
-        ]
+        ];
         expect(
           donnéesDeNuéeIndisponible.tableaux[0].données,
         ).to.have.deep.members(réf);
