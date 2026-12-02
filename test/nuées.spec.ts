@@ -4872,7 +4872,7 @@ describe("Nuées", function () {
       });
     });
 
-    describe.only("à document", function () {
+    describe("à document", function () {
       let idNuée: string;
       let idBd: string;
       let idTableau1: string;
