@@ -2605,6 +2605,7 @@ describe("Automatisations", function () {
               ...rangée,
               idBd,
               id: idsÉléments[i],
+              auteurs: JSON.stringify([idsComptes[0]]),
             })),
           });
         });

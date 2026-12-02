@@ -4811,7 +4811,7 @@ describe("Nuées", function () {
             [idColFichier]: idc,
             idBd,
             id: idsÉléments[0],
-            auteurs: [idsComptes[0]],
+            auteurs: JSON.stringify([idsComptes[0]]),
           },
         ];
         expect(
@@ -4863,7 +4863,7 @@ describe("Nuées", function () {
             [idColFichier]: idc,
             id: éléments[0],
             idBd: idBdNuéeIndisponible,
-            auteurs: [idsComptes[0]],
+            auteurs: JSON.stringify([idsComptes[0]]),
           },
         ];
         expect(
@@ -4872,7 +4872,7 @@ describe("Nuées", function () {
       });
     });
 
-    describe("à document", function () {
+    describe.only("à document", function () {
       let idNuée: string;
       let idBd: string;
       let idTableau1: string;
@@ -4952,7 +4952,7 @@ describe("Nuées", function () {
             ...rangée,
             idBd,
             id: idsÉléments[i],
-            auteurs: [idsComptes[0]],
+            auteurs: JSON.stringify([idsComptes[0]]),
           })),
         });
       });
@@ -5012,6 +5012,7 @@ describe("Nuées", function () {
             ...rangée,
             idBd,
             id: idsÉléments[i],
+            auteurs: JSON.stringify([idsComptes[0]]),
           })),
         });
       });

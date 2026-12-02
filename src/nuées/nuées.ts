@@ -2425,7 +2425,7 @@ export class Nuées extends ObjetConstellation<
           ...t,
           données: t.données.map((d) => ({
             idBd: d.idBd,
-            auteurs: d.auteurs,
+            auteurs: JSON.stringify(d.auteurs),
             id: d.données.id,
             ...d.données.données,
           })),
