@@ -77,6 +77,18 @@ describe("Dispositifs", function () {
       );
 
       expect(nom).to.equal("Mon ordinateur");
+
+      const infosDispositifs = await obtenir<{ nom?: string; type?: string }[]>(
+        ({ siDéfini }) =>
+          dispositifs.suivreInfosDispositifs({
+            f: siDéfini(),
+          }),
+      );
+
+      expect(infosDispositifs).to.have.deep.members([{
+        type: détecterTypeDispositif(),
+        nom: "Mon ordinateur"
+      }]);
     });
 
     it("sauvegarder type", async () => {
@@ -91,6 +103,18 @@ describe("Dispositifs", function () {
       );
 
       expect(type).to.equal("Fairphone");
+
+      const infosDispositifs = await obtenir<{ nom?: string; type?: string }[]>(
+        ({ siDéfini }) =>
+          dispositifs.suivreInfosDispositifs({
+            f: siDéfini(),
+          }),
+      );
+
+      expect(infosDispositifs).to.have.deep.members([{
+        type: "Fairphone",
+        nom: "Mon ordinateur"
+      }]);
     });
   });
 });

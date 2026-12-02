@@ -1,5 +1,6 @@
 import { isBrowser, isElectronMain, isNode } from "wherearewe";
 import plateforme from "platform";
+import { suivreDeFonctionListe } from "@constl/utils-ipa";
 import { cacheSuivi } from "../cache.ts";
 import { ServiceDonnéesAppli } from "./services.ts";
 import type { ServicesNécessairesDonnées } from "./services.ts";
@@ -104,6 +105,28 @@ export class ServiceDispositifs extends ServiceDonnéesAppli<
     return await this.suivreBd({
       f: (x) => f(x?.dispositifs?.[idDispositif]),
       idCompte,
+    });
+  }
+
+  @cacheSuivi
+  async suivreInfosDispositifs({
+    f,
+    idCompte,
+  }: {
+    f: Suivi<{ nom?: string; type?: string }[]>;
+    idCompte?: string;
+  }) {
+    const compte = this.service("compte");
+    return await suivreDeFonctionListe({
+      fListe: async ({ fSuivreRacine }) =>
+        compte.suivreDispositifsAutorisés({ idCompte, f: fSuivreRacine }),
+      fBranche: async ({ fSuivreBranche, id: idDispositif }) =>
+        await this.suivreInfoDispositif({
+          f: fSuivreBranche,
+          idDispositif,
+          idCompte,
+        }),
+      f,
     });
   }
 }
