@@ -87,7 +87,6 @@ describe("Dispositifs", function () {
 
       expect(infosDispositifs).to.have.deep.members([
         {
-          type: détecterTypeDispositif(),
           nom: "Mon ordinateur",
         },
       ]);
