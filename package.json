@@ -1,5 +1,5 @@
 {
-  "version": "2.0.6",
+  "version": "2.0.7",
   "license": "AGPL-3.0-or-later",
   "name": "@constl/ipa",
   "author": "Julien Jean Malard-Adam",
@@ -91,8 +91,6 @@
     "uint8arraylist": "^3.0.2"
   },
   "dependencies": {
-    "@chainsafe/libp2p-noise": "^17.0.0",
-    "@chainsafe/libp2p-yamux": "^8.0.1",
     "@chriscdn/promise-semaphore": "^4.0.1",
     "@constl/bohr-db": "^2.3.1",
     "@constl/interface": "1.1.0",
@@ -120,6 +118,7 @@
     "@libp2p/kad-dht": "^16.4.10",
     "@libp2p/keychain": "^6.1.10",
     "@libp2p/mdns": "^12.0.37",
+    "@libp2p/noise": "^17.0.9",
     "@libp2p/peer-collections": "^7.0.33",
     "@libp2p/peer-id": "^6.0.18",
     "@libp2p/ping": "^3.1.18",
@@ -131,6 +130,7 @@
     "@libp2p/webrtc": "^7.0.3",
     "@libp2p/websockets": "^10.1.26",
     "@libp2p/webtransport": "^6.0.45",
+    "@libp2p/yamux": "^8.0.9",
     "@multiformats/mafmt": "^12.1.6",
     "@multiformats/multiaddr": "^13.0.3",
     "@multiformats/multiaddr-matcher": "^3.0.2",
@@ -174,7 +174,6 @@
     "jszip": "^3.10.2",
     "libp2p": "^3.5.2",
     "lodash-es": "^4.18.1",
-    "merge-options": "^3.0.4",
     "multiformats": "^14.0.7",
     "p-queue": "^8.1.1",
     "p-retry": "^8.0.1",

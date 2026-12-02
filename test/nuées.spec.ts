@@ -4676,7 +4676,7 @@ describe("Nuées", function () {
     });
   });
 
-  describe.only("exportation", function () {
+  describe("exportation", function () {
     let idc: string;
 
     const idcIndisponible =
@@ -4858,15 +4858,17 @@ describe("Nuées", function () {
           donnéesDeNuéeIndisponible.tableaux.map((t) => t.nomTableau),
         ).to.have.ordered.members([idTableau1, idTableau2]);
 
-        expect(
-          donnéesDeNuéeIndisponible.tableaux[0].données,
-        ).to.have.deep.members([
+        const réf = [
           {
             [idColFichier]: idc,
             id: éléments[0],
             idBd: idBdNuéeIndisponible,
+            auteurs: [idsComptes[0]]
           },
-        ]);
+        ]
+        expect(
+          donnéesDeNuéeIndisponible.tableaux[0].données,
+        ).to.have.deep.members(réf);
       });
     });
 
