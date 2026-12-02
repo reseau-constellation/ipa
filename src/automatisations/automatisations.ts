@@ -293,7 +293,7 @@ export class Automatisations extends ServiceDonnéesAppli<
     f,
     idCompte,
   }: {
-    f: Suivi<PartielRécursif<SpécificationAutomatisation>[]>;
+    f: Suivi<SpécificationAutomatisation[]>;
     idCompte?: string;
   }): Promise<Oublier> {
     const fFinale = async (
@@ -308,7 +308,7 @@ export class Automatisations extends ServiceDonnéesAppli<
       );
       await f(
         autosFinales.filter(
-          (x): x is PartielRécursif<SpécificationAutomatisation> => !!x,
+          auto=>valide(auto),
         ),
       );
     };
