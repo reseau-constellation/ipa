@@ -520,7 +520,7 @@ export class BaseServiceCompte<
     const signaleurOublier = new AbortController();
     const àOublier: Oublier[] = [];
 
-    orbite
+    const pOuverture = orbite
       .ouvrirBd({
         id: enleverPréfixes(idObjet),
         signal: signaleurOublier.signal,
@@ -559,6 +559,8 @@ export class BaseServiceCompte<
 
     return async () => {
       signaleurOublier.abort();
+      // Attendre que la promesse soit complétée ou bien annulée
+      await pOuverture;
       await Promise.allSettled([àOublier.map((f) => f())]);
     };
   }
