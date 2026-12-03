@@ -3,7 +3,6 @@ import { isElectronMain, isNode } from "wherearewe";
 import * as XLSX from "@e965/xlsx";
 import { faisRien, uneFois } from "@constl/utils-ipa";
 import { TypedEmitter } from "tiny-typed-emitter";
-import Ajv from "ajv";
 import { ImportateurFeuilleCalcul } from "../importateur/feuille.ts";
 import { appelerLorsque } from "../nébuleuse/services/utils.ts";
 import {
