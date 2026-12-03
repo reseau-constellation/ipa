@@ -351,7 +351,11 @@ export class ServiceOrbite<
     let pfFinale: Promise<void> | undefined = undefined;
     let oublier: Oublier = faisRien;
 
-    this.ouvrirBd({ id, type, signal: signaleurOublier.signal })
+    const pOuverture = this.ouvrirBd({
+      id,
+      type,
+      signal: signaleurOublier.signal,
+    })
       .then(async ({ bd, oublier: oublierBd }) => {
         fFinale = async () => {
           return await f(bd);
@@ -380,6 +384,7 @@ export class ServiceOrbite<
 
     return async () => {
       signaleurOublier.abort();
+      await pOuverture;
       if (pfFinale) await pfFinale;
       await oublier?.();
     };

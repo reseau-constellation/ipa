@@ -306,11 +306,7 @@ export class Automatisations extends ServiceDonnéesAppli<
           return a ? this.résoudreAdressesLocales(a) : undefined;
         }),
       );
-      await f(
-        autosFinales.filter(
-          auto=>valide(auto),
-        ),
-      );
+      await f(autosFinales.filter((auto) => valide(auto)));
     };
     return await this.suivreBd({
       idCompte,

@@ -156,6 +156,8 @@ export class ServiceÉpingles extends ServiceAppli<
       const signaleur = new AbortController();
       const signal = anySignal([this.signaleurArrêt.signal, signaleur.signal]);
       this.bdsOuvertes.set(idBd, { oublier: () => signaleur.abort() });
+
+      // À faire: attendre retour de la promesse avant de fermer le service
       orbite
         .ouvrirBd({
           id: idBd,

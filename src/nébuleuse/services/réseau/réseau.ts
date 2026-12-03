@@ -788,6 +788,7 @@ export class ServiceRéseau extends ServiceDonnéesAppli<
       id = enleverPréfixes(id);
 
       // Suivre les dispositifs autorisés sur ce compte
+      // À faire : Option pour annuler requête ouverture
       const { bd, oublier } = await orbite.ouvrirBd({
         id,
         signal: this.signaleurArrêt.signal,

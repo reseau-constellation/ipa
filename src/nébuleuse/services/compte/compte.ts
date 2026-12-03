@@ -280,6 +280,7 @@ export class BaseServiceCompte<
         id: string;
         fSuivre: Suivi<string[]>;
       }) => {
+        // À faire : option annulation
         const { bd, oublier } = await orbite.ouvrirBd({
           id: enleverPréfixes(id),
         });
