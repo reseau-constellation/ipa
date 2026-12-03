@@ -17,7 +17,7 @@ import {
 import { stabiliser } from "../nébuleuse/utils.ts";
 import type { ServicesNécessairesAutomatisations } from "./automatisations.ts";
 import type { FSWatcherEventMap } from "chokidar";
-import type { Oublier, Suivi } from "@constl/interface";
+import type { Oublier, PartielRécursif, Suivi } from "@constl/interface";
 
 import type { AccesseurService } from "../recherche/types.ts";
 import type {
@@ -35,6 +35,7 @@ import type {
   SourceDonnéesImportationAdresseOptionelle,
 } from "@constl/interface/automatisations";
 import type { ÉlémentDicJSON } from "@constl/interface/importateur";
+import Ajv from "ajv";
 
 if (isElectronMain || isNode) {
   import("fs").then((fs) => XLSX.set_fs(fs));
