@@ -410,9 +410,6 @@ importers:
       interface-blockstore:
         specifier: ^7.0.1
         version: 7.0.1
-      iso-constants:
-        specifier: github:inverted-capital/iso-constants#patch-1
-        version: https://codeload.github.com/inverted-capital/iso-constants/tar.gz/2af6fdfb2cacaa03ebd58543703918783e62649f
       it-drain:
         specifier: ^3.0.12
         version: 3.0.12
@@ -5333,11 +5330,6 @@ packages:
   isexe@3.1.5:
     resolution: {integrity: sha512-6B3tLtFqtQS4ekarvLVMZ+X+VlvQekbe4taUkf/rhVO3d/h0M2rfARm/pXLcPEsjjMsFgrFgSrhQIxcSVrBz8w==}
     engines: {node: '>=18'}
-
-  iso-constants@https://codeload.github.com/inverted-capital/iso-constants/tar.gz/2af6fdfb2cacaa03ebd58543703918783e62649f:
-    resolution: {gitHosted: true, integrity: sha512-P/QBNJsLMu77sOS1q+T+aHDP587em+uR7y/txvnPocedCdg87R68uI1k3UsfiNSRbIql/6OH2EnU6womvO5MiQ==, tarball: https://codeload.github.com/inverted-capital/iso-constants/tar.gz/2af6fdfb2cacaa03ebd58543703918783e62649f}
-    version: 0.1.2
-    engines: {node: '>=10'}
 
   isstream@0.1.2:
     resolution: {integrity: sha512-Yljz7ffyPbrLpLngrMtZ7NduUgVvi6wG9RJ9IUcyCd59YQ911PBJphODUcbOVbqYfxe1wuYf/LJ8PauMRwsM/g==}
@@ -14525,8 +14517,6 @@ snapshots:
   isexe@2.0.0: {}
 
   isexe@3.1.5: {}
-
-  iso-constants@https://codeload.github.com/inverted-capital/iso-constants/tar.gz/2af6fdfb2cacaa03ebd58543703918783e62649f: {}
 
   isstream@0.1.2: {}
 
