@@ -75,7 +75,6 @@ const générerConfigÆgirFinal = async () => {
   });
   configÆgir.test.browser.config.buildConfig.external.push(
     "quibble",
-    "@lassi-js/kili",
   );
   const avantTestDéfaut = configÆgir.test.before;
   configÆgir.test.before = async (opts) => {
