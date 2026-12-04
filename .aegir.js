@@ -73,9 +73,7 @@ const générerConfigÆgirFinal = async () => {
   const configÆgir = await générerConfigÆgir({
     sujetsRelai: ["constellation._peer-discovery._p2p._pubsub"],
   });
-  configÆgir.test.browser.config.buildConfig.external.push(
-    "quibble",
-  );
+  configÆgir.test.browser.config.buildConfig.external.push("quibble");
   const avantTestDéfaut = configÆgir.test.before;
   configÆgir.test.before = async (opts) => {
     const retourAvantTestDéfaut = await avantTestDéfaut(opts);
