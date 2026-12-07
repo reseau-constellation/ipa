@@ -15,6 +15,7 @@ import * as dagCbor from "@ipld/dag-cbor";
 import { MODÉRATRICE, type Rôle, rôles } from "@constl/interface/accès";
 import { mandatOrbite } from "../../orbite/mandat.ts";
 import { AccèsParComptes } from "./compte.ts";
+import { estErreurAvortée, pSignal } from "../../../utils.ts";
 
 export const nomType = "contrôleur-accès-nébuleuse";
 
@@ -67,9 +68,10 @@ const ContrôleurAccès =
         await LRUStorage({ size: 1000 }),
         await IPFSBlockStorage({ ipfs: orbitdb.ipfs, pin: true }),
       ));
-    écriture = écriture ?? orbitdb.identity.id;
+    écriture = écriture ?? orbitdb.identity.id;  
 
-    const accès = new AccèsParComptes({ orbite: orbitdb, signal });
+    const accès = new AccèsParComptes({ orbite: orbitdb });
+    const signaleurFermeture = new AbortController();
 
     if (address) {
       const octetsManifest = await stockageFinal.get(
@@ -93,8 +95,15 @@ const ContrôleurAccès =
     }
 
     // Ajouter la première modératrice
-    await accès.autoriser({ id: écriture, rôle: MODÉRATRICE });
-    await accès.àJour();
+    try {
+      await accès.autoriser({ id: écriture, rôle: MODÉRATRICE, signal });
+      // Ici, on n'a pas besoin d'attendre le signal, parce qu'il y a que l'autorisation ci-dessus
+      // dans la queue de tâches d'`accès` et cette demande d'autorisation est annulée par le signal.
+      await accès.àJour();
+    } catch (e) {
+      await accès.fermer()
+      throw e;
+    }
 
     const canAppend = async (entry: LogEntry): Promise<boolean> => {
       // Pour l'instant, on ne peut qu'ajouter (et non révoquer) des membres
@@ -102,7 +111,7 @@ const ContrôleurAccès =
 
       const identitéSignataire = await identities.getIdentity(
         entry.identity,
-        signal,
+        signaleurFermeture.signal,
       );
       if (!identitéSignataire) {
         return false;
@@ -125,7 +134,7 @@ const ContrôleurAccès =
 
       // Si on a ajouté une modératrice, elle aussi pourra ajouter d'autres membres ou modératrices
       if (rôle === MODÉRATRICE) {
-        await accès.autoriser({ id: idAjout, rôle: MODÉRATRICE });
+        await accès.autoriser({ id: idAjout, rôle: MODÉRATRICE, signal: signaleurFermeture.signal });
       }
 
       // Qu'il s'agisse d'un membre ou d'une modératrice, on accepte la demande d'édition des données
@@ -146,7 +155,7 @@ const ContrôleurAccès =
 
       // On itère à travers les entrées précédentes
       for (const prochain of prochains) {
-        const octets = await stockageFinal.get(prochain);
+        const octets = await stockageFinal.get(prochain, signaleurFermeture.signal);
         const prochaineEntrée = await Entry.decode(octets);
         const prochaineValide = await canAppend(prochaineEntrée);
 
@@ -158,6 +167,7 @@ const ContrôleurAccès =
     };
 
     const close = async () => {
+      signaleurFermeture.abort();
       await accès.fermer();
     };
 
