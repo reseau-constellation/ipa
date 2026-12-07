@@ -202,8 +202,8 @@ importers:
         specifier: ^2.3.1
         version: 2.3.1(supports-color@10.2.2)
       '@constl/interface':
-        specifier: 1.1.0
-        version: 1.1.0
+        specifier: 1.1.2
+        version: 1.1.2
       '@constl/mandataire':
         specifier: ^3.3.3
         version: 3.3.3
@@ -1085,8 +1085,8 @@ packages:
   '@constl/bohr-db@2.3.1':
     resolution: {integrity: sha512-fY01DbdMtdmvq3c9+PWDAD6I0eH8/dmBRAzbC32ZzLofxlNHLtkEWhVhpe7OUCW8WSy4llK5kskSR8pE7ZPfOQ==}
 
-  '@constl/interface@1.1.0':
-    resolution: {integrity: sha512-p6YwUn8JdoJp8SXEhZ8eUGb1iGzN0nK9T4+F9bTOITMhODwxmBpCORcOejPOTmv/3faWxH2fQYXjMe4TJLSzgA==}
+  '@constl/interface@1.1.2':
+    resolution: {integrity: sha512-XE/leQ9kJrR12shryt88L3mDQP4rpm2MSUPhwP0loVqYIhV/wIilpjMwF/1cSM1A5e6C1lZYzb1VK8zeJyWcKQ==}
     engines: {node: '>=20'}
 
   '@constl/mandataire@3.3.3':
@@ -8564,7 +8564,7 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@constl/interface@1.1.0':
+  '@constl/interface@1.1.2':
     dependencies:
       genversion: 3.2.0
 

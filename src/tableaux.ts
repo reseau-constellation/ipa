@@ -59,7 +59,7 @@ import type {
   DonnéesRangéeTableau,
   ScoreCouvertureTableau,
 } from "@constl/interface/tableaux";
-import type { CatégorieBaseVariables } from "@constl/interface/variables";
+import type { CatégorieBaseVariable } from "@constl/interface/variables";
 
 // Types tableaux
 
@@ -1386,7 +1386,7 @@ export class Tableaux {
     const élémentFinal: DonnéesRangéeTableau = {};
     const formaterValeur = async (
       v: DagCborEncodable,
-      catégorie?: CatégorieBaseVariables,
+      catégorie?: CatégorieBaseVariable,
     ): Promise<string | number | undefined> => {
       switch (typeof v) {
         case "object": {

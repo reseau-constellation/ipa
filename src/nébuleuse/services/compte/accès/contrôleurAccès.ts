@@ -14,8 +14,8 @@ import { sha256 } from "multiformats/hashes/sha2";
 import * as dagCbor from "@ipld/dag-cbor";
 import { MODÉRATRICE, type Rôle, rôles } from "@constl/interface/accès";
 import { mandatOrbite } from "../../orbite/mandat.ts";
-import { AccèsParComptes } from "./compte.ts";
 import { estErreurAvortée, pSignal } from "../../../utils.ts";
+import { AccèsParComptes } from "./compte.ts";
 
 export const nomType = "contrôleur-accès-nébuleuse";
 
@@ -68,7 +68,7 @@ const ContrôleurAccès =
         await LRUStorage({ size: 1000 }),
         await IPFSBlockStorage({ ipfs: orbitdb.ipfs, pin: true }),
       ));
-    écriture = écriture ?? orbitdb.identity.id;  
+    écriture = écriture ?? orbitdb.identity.id;
 
     const accès = new AccèsParComptes({ orbite: orbitdb });
     const signaleurFermeture = new AbortController();
@@ -101,7 +101,7 @@ const ContrôleurAccès =
       // dans la queue de tâches d'`accès` et cette demande d'autorisation est annulée par le signal.
       await accès.àJour();
     } catch (e) {
-      await accès.fermer()
+      await accès.fermer();
       throw e;
     }
 
@@ -134,7 +134,11 @@ const ContrôleurAccès =
 
       // Si on a ajouté une modératrice, elle aussi pourra ajouter d'autres membres ou modératrices
       if (rôle === MODÉRATRICE) {
-        await accès.autoriser({ id: idAjout, rôle: MODÉRATRICE, signal: signaleurFermeture.signal });
+        await accès.autoriser({
+          id: idAjout,
+          rôle: MODÉRATRICE,
+          signal: signaleurFermeture.signal,
+        });
       }
 
       // Qu'il s'agisse d'un membre ou d'une modératrice, on accepte la demande d'édition des données
@@ -155,7 +159,10 @@ const ContrôleurAccès =
 
       // On itère à travers les entrées précédentes
       for (const prochain of prochains) {
-        const octets = await stockageFinal.get(prochain, signaleurFermeture.signal);
+        const octets = await stockageFinal.get(
+          prochain,
+          signaleurFermeture.signal,
+        );
         const prochaineEntrée = await Entry.decode(octets);
         const prochaineValide = await canAppend(prochaineEntrée);
 

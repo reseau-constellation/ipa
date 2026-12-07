@@ -55,7 +55,7 @@ import type {
   DonnéesTableauExportées,
   InfoColonneAvecCatégorie,
 } from "@constl/interface/tableaux";
-import type { CatégorieBaseVariables } from "@constl/interface/variables";
+import type { CatégorieBaseVariable } from "@constl/interface/variables";
 import type { DonnéesFichierBdExportées } from "@constl/interface/bds";
 
 let எண்ணிக்கை: எண்ணிக்கை_வகை | undefined = undefined;
@@ -949,7 +949,7 @@ export class TableauxBds extends Tableaux {
       valeur: DonnéeImportation;
       conversion: ConversionDonnées;
     }): Promise<DagCborEncodable | undefined> => {
-      const catégorie: CatégorieBaseVariables = conversion.type;
+      const catégorie: CatégorieBaseVariable = conversion.type;
 
       switch (catégorie) {
         case "audio":

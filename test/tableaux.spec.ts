@@ -45,7 +45,7 @@ import type {
   DifférenceColonneManquante,
   DifférenceColonneSupplémentaire,
 } from "@constl/interface/tableaux";
-import type { CatégorieBaseVariables } from "@constl/interface/variables";
+import type { CatégorieBaseVariable } from "@constl/interface/variables";
 import type { DonnéesFichierBdExportées } from "@constl/interface/bds";
 
 describe("tableaux", function () {
@@ -3227,8 +3227,8 @@ describe("tableaux", function () {
 
         const nomTableauFr = "Tableau test";
 
-        const idsColonnes: { [clef in CatégorieBaseVariables]?: string } = {};
-        const catégories: CatégorieBaseVariables[] = [
+        const idsColonnes: { [clef in CatégorieBaseVariable]?: string } = {};
+        const catégories: CatégorieBaseVariable[] = [
           "audio",
           "booléen",
           "chaîne",

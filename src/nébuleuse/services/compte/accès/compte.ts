@@ -125,7 +125,15 @@ export class AccèsParComptes {
     this._dispositifs = new Map();
   }
 
-  async autoriser({ id, rôle, signal }: { id: string; rôle: Rôle; signal?: AbortSignal }) {
+  async autoriser({
+    id,
+    rôle,
+    signal,
+  }: {
+    id: string;
+    rôle: Rôle;
+    signal?: AbortSignal;
+  }) {
     const tâche = async () => {
       if (isValidAddress(id)) {
         let utilisateur = this._comptes.get(id);
@@ -153,7 +161,7 @@ export class AccèsParComptes {
             await accèsCompte.fermer();
           };
           this.oublier.push(oublier);
-          const signalFinal = anySignal([signal, this.signaleurArrêt.signal])
+          const signalFinal = anySignal([signal, this.signaleurArrêt.signal]);
           try {
             await accèsCompte.démarrer({ signal: signalFinal });
           } catch (e) {

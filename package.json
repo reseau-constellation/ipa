@@ -93,7 +93,7 @@
   "dependencies": {
     "@chriscdn/promise-semaphore": "^4.0.1",
     "@constl/bohr-db": "^2.3.1",
-    "@constl/interface": "1.1.0",
+    "@constl/interface": "1.1.2",
     "@constl/mandataire": "^3.3.3",
     "@constl/utils-ipa": "3.2.0",
     "@e965/xlsx": "^0.20.3",

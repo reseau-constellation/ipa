@@ -165,8 +165,8 @@ const ContrôleurNébuleuse =
         });
         address = `/${nomType}/${address}`;
       } catch (e) {
-        await bdAccès.close()
-        throw (e)
+        await bdAccès.close();
+        throw e;
       }
     }
 
@@ -183,7 +183,11 @@ const ContrôleurNébuleuse =
         ...dynamiques,
       ];
 
-      await Promise.all(autorisations.map(({id, rôle}) => accès.autoriser({ id, rôle, signal: signaleurFermeture.signal})));
+      await Promise.all(
+        autorisations.map(({ id, rôle }) =>
+          accès.autoriser({ id, rôle, signal: signaleurFermeture.signal }),
+        ),
+      );
     };
 
     const oublierBdAccès = appelerLorsque({
@@ -220,7 +224,10 @@ const ContrôleurNébuleuse =
     ): Promise<boolean> => {
       let identitéÉcrivain: Identity;
       try {
-        identitéÉcrivain = await identities.getIdentity(entry.identity, signaleurFermeture.signal);
+        identitéÉcrivain = await identities.getIdentity(
+          entry.identity,
+          signaleurFermeture.signal,
+        );
       } catch (e) {
         if (estErreurAvortée(e as Error)) return false;
         throw e;

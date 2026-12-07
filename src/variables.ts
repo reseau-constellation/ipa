@@ -31,7 +31,7 @@ import type {
 } from "@constl/interface/règles";
 import type {
   CatégorieVariable,
-  CatégorieBaseVariables,
+  CatégorieBaseVariable,
   ContenuÉpingleVariable,
   ÉpingleVariable,
 } from "@constl/interface/variables";
@@ -111,7 +111,7 @@ const règlesComplètes = (
 };
 
 const standardiserCatégorieVariable = (
-  catégorie: CatégorieBaseVariables | CatégorieVariable,
+  catégorie: CatégorieBaseVariable | CatégorieVariable,
 ): CatégorieVariable => {
   return typeof catégorie === "string"
     ? { type: "simple", catégorie }
@@ -169,7 +169,7 @@ export class Variables extends ObjetConstellation<
     catégorie,
     épingler = true,
   }: {
-    catégorie: CatégorieVariable | CatégorieBaseVariables;
+    catégorie: CatégorieVariable | CatégorieBaseVariable;
     épingler?: boolean;
   }): Promise<string> {
     const compte = this.service("compte");
@@ -532,7 +532,7 @@ export class Variables extends ObjetConstellation<
     catégorie,
   }: {
     idVariable: string;
-    catégorie: CatégorieVariable | CatégorieBaseVariables;
+    catégorie: CatégorieVariable | CatégorieBaseVariable;
   }): Promise<void> {
     const { variable, oublier } = await this.ouvrirVariable({ idVariable });
     await variable.insert({

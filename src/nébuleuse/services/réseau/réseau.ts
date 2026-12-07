@@ -1593,11 +1593,50 @@ export class ServiceRéseau extends ServiceDonnéesAppli<
     Elle retourne un nombre, pas une liste de résultats, et ça va bien sûr planter
     si on essaie de l'envelopper.
     */
-    return await this.suivreComptesRéseau({
-      f: async (comptes) =>
-        await f(comptes.find((c) => c.idCompte === idCompte)?.confiance),
-      idCompte: idCompteDépart,
-    });
+
+    const compte = this.service("compte");
+    const infos: {
+      comptes: CompteRéseau[];
+      idCompteDépartActuel: string;
+    } = {
+      comptes: [],
+      idCompteDépartActuel: idCompteDépart || (await compte.obtIdCompte()),
+    };
+    const fFinale = async () => {
+      const { comptes, idCompteDépartActuel } = infos;
+
+      if (idCompte === idCompteDépartActuel) await f(1);
+      else await f(comptes.find((c) => c.idCompte === idCompte)?.confiance);
+    };
+
+    const fsOublier: Oublier[] = [];
+    if (!idCompteDépart) {
+      const oublierPropreCompte = await compte.suivreIdCompte({
+        f: async (id) => {
+          infos.idCompteDépartActuel = id;
+          await fFinale();
+        },
+      });
+      fsOublier.push(oublierPropreCompte);
+    }
+
+    const { profondeur, oublier: oublierComptesRéseau } =
+      await this.suivreComptesRéseau({
+        f: async (comptes) => {
+          infos.comptes = comptes;
+          await fFinale();
+        },
+        idCompte: idCompteDépart,
+      });
+
+    fsOublier.push(oublierComptesRéseau);
+
+    return {
+      profondeur,
+      oublier: async () => {
+        await Promise.all(fsOublier.map((f) => f()));
+      },
+    };
   }
 
   // Messages
