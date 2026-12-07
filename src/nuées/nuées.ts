@@ -2176,6 +2176,7 @@ export class Nuées extends ObjetConstellation<
             ),
         );
       } else {
+        console.log("info", info)
         await f(undefined);
       }
     };
@@ -2183,6 +2184,7 @@ export class Nuées extends ObjetConstellation<
     const oublierAutorisation = await this.suivreAutorisation({
       idNuée,
       f: async (autorisation) => {
+        console.log({autorisation})
         info.autorisation = autorisation;
         await fFinale();
       },
@@ -2191,6 +2193,7 @@ export class Nuées extends ObjetConstellation<
     const oublierAuteurs = await bds.suivreAuteurs({
       idBd,
       f: async (auteurs) => {
+        console.log({auteurs})
         info.auteurs = auteurs;
         await fFinale();
       },
@@ -2199,6 +2202,7 @@ export class Nuées extends ObjetConstellation<
     const oublierAuteursNuée = await this.suivreAuteurs({
       idNuée,
       f: async (auteurs) => {
+        console.log({auteursNuée: auteurs})
         info.auteursNuée = auteurs;
         await fFinale();
       },

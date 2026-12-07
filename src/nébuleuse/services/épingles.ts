@@ -158,7 +158,7 @@ export class ServiceÉpingles extends ServiceAppli<
       this.bdsOuvertes.set(idBd, { oublier: () => signaleur.abort() });
 
       // À faire: attendre retour de la promesse avant de fermer le service
-      orbite
+      const pOuverture = orbite
         .ouvrirBd({
           id: idBd,
           signal,
@@ -168,7 +168,9 @@ export class ServiceÉpingles extends ServiceAppli<
           // Faut pas trop s'en faire si la bd n'est pas accessible.
           return;
         })
-        .finally(() => signal.clear());
+        .finally(() => {this.bdsEnOuverture.delete(idBd); signal.clear()});
+      
+        this.bdsEnOuverture.set(idBd, pOuverture);
     });
 
     const bdsOrbiteÀDésépingler = [...this.bdsOuvertes.keys()].filter(
