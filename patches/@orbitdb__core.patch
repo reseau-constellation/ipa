@@ -33,7 +33,7 @@ index f0a9a713fb9e3aae9fbd052e052df9725ba2c991..310590ee4d0bc51cc93d91a6676957cd
      write = value.write
    } else {
 diff --git a/src/access-controllers/orbitdb.js b/src/access-controllers/orbitdb.js
-index d3a347d671f40558d96723caa3863f470a1ebfed..a152ec624b62652f6ef8b9394cc3a08e15b75fff 100644
+index d3a347d671f40558d96723caa3863f470a1ebfed..096ffe0cc1b953d8ae46be8b5ae6d5a7a5b283e3 100644
 --- a/src/access-controllers/orbitdb.js
 +++ b/src/access-controllers/orbitdb.js
 @@ -32,12 +32,12 @@ const type = 'orbitdb'
@@ -51,19 +51,31 @@ index d3a347d671f40558d96723caa3863f470a1ebfed..a152ec624b62652f6ef8b9394cc3a08e
    address = db.address
  
    /**
+@@ -48,8 +48,8 @@ const OrbitDBAccessController = ({ write } = {}) => async ({ orbitdb, identities
+    * @memberof module:AccessControllers.AccessControllers-OrbitDB
+    * @instance
+    */
+-  const canAppend = async (entry) => {
+-    const writerIdentity = await identities.getIdentity(entry.identity)
++  const canAppend = async (entry, signal) => {
++    const writerIdentity = await identities.getIdentity(entry.identity, signal)
+     if (!writerIdentity) {
+       return false
+     }
 diff --git a/src/database.js b/src/database.js
-index da23163702cd5911bbd64b46edd2a24463063544..beeda595b834409652b324baab27d77ee469144e 100644
+index da23163702cd5911bbd64b46edd2a24463063544..b3691c8afb3adee79c043830a8f1b46f057d17f4 100644
 --- a/src/database.js
 +++ b/src/database.js
-@@ -10,6 +10,7 @@ import Sync from './sync.js'
+@@ -10,6 +10,8 @@ import Sync from './sync.js'
  import { Log } from './oplog/index.js'
  import { ComposedStorage, LRUStorage, IPFSBlockStorage, LevelStorage } from './storage/index.js'
  import pathJoin from './utils/path-join.js'
 +import { anySignal } from "any-signal";
++import { taskIgnoringAbort } from './utils/is-abort.js'
  
  const defaultReferencesCount = 16
  const defaultCacheSize = 1000
-@@ -46,7 +47,7 @@ const defaultCacheSize = 1000
+@@ -46,7 +48,7 @@ const defaultCacheSize = 1000
   * @return {module:Databases~Database} An instance of Database.
   * @instance
   */
@@ -72,23 +84,130 @@ index da23163702cd5911bbd64b46edd2a24463063544..beeda595b834409652b324baab27d77e
    /**
     * @namespace module:Databases~Database
     * @description The instance returned by {@link module:Database~Database}.
-@@ -93,6 +94,7 @@ const Database = async ({ ipfs, identity, address, name, access, directory, meta
-    * database.events.on('leave', (peerID) => ...)
-    */
- 
-+  const closeController = new AbortController();
-   directory = pathJoin(directory || './orbitdb', `./${address}/`)
+@@ -97,6 +99,9 @@ const Database = async ({ ipfs, identity, address, name, access, directory, meta
    meta = meta || {}
    referencesCount = Number(referencesCount) > -1 ? referencesCount : defaultReferencesCount
-@@ -169,6 +171,8 @@ const Database = async ({ ipfs, identity, address, name, access, directory, meta
+ 
++  const closeController = new AbortController()
++  const closeSignal = closeController.signal
++
+   entryStorage = entryStorage || await ComposedStorage(
+     await LRUStorage({ size: defaultCacheSize }),
+     await IPFSBlockStorage({ ipfs, pin: true })
+@@ -114,7 +119,7 @@ const Database = async ({ ipfs, identity, address, name, access, directory, meta
+ 
+   encryption = encryption || {}
+ 
+-  const log = await Log(identity, { logId: address, access, entryStorage, headsStorage, indexStorage, encryption })
++  const log = await Log(identity, { logId: address, access, entryStorage, headsStorage, indexStorage, encryption, signal })
+ 
+   const events = new EventEmitter()
+ 
+@@ -139,7 +144,7 @@ const Database = async ({ ipfs, identity, address, name, access, directory, meta
+       events.emit('update', entry)
+       return entry.hash
+     }
+-    const hash = await queue.add(task)
++    const hash = await queue.add(taskIgnoringAbort(task))
+     return hash
+   }
+ 
+@@ -147,7 +152,7 @@ const Database = async ({ ipfs, identity, address, name, access, directory, meta
+     const task = async () => {
+       try {
+         if (entry) {
+-          const updated = await log.joinEntry(entry)
++          const updated = await log.joinEntry(entry, closeSignal)
+           if (updated) {
+             if (onUpdate) {
+               await onUpdate(log, entry)
+@@ -159,9 +164,11 @@ const Database = async ({ ipfs, identity, address, name, access, directory, meta
+         console.error(e)
+       }
+     }
+-    await queue.add(task)
++    await queue.add(taskIgnoringAbort(task))
+   }
+-
++  
++  let status = "open"
++  
+   /**
+    * Closes the database, stopping sync and closing the oplog.
+    * @memberof module:Databases~Database
+@@ -169,12 +176,20 @@ const Database = async ({ ipfs, identity, address, name, access, directory, meta
     * @async
     */
    const close = async () => {
-+    closeController.abort();
++    if (status === "closed") return
++    else if (status === "closing") return new Promise(resolve=>events.once('close', resolve))
++    
++    status = "closing"
++    
++    closeController.abort()
 +
      await sync.stop()
      await queue.onIdle()
      await log.close()
+     if (access && access.close) {
+       await access.close()
+     }
++    status = "closed"
+     events.emit('close')
+   }
+ 
+diff --git a/src/databases/documents.js b/src/databases/documents.js
+index dc51ff5ad372337c0f23f7e3ee563e62378a8de1..9630c8cbdbcc89f400f40fac31629457fe3eebcd 100644
+--- a/src/databases/documents.js
++++ b/src/databases/documents.js
+@@ -25,8 +25,8 @@ const DefaultOptions = { indexBy: '_id' }
+  * @return {module:Databases.Databases-Documents} A Documents function.
+  * @memberof module:Databases
+  */
+-const Documents = ({ indexBy } = DefaultOptions) => async ({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption }) => {
+-  const database = await Database({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption })
++const Documents = ({ indexBy } = DefaultOptions) => async ({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption, signal }) => {
++  const database = await Database({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption, signal })
+ 
+   const { addOperation, log } = database
+ 
+diff --git a/src/databases/events.js b/src/databases/events.js
+index b68e782ffe12fa82a227b6680e5dce66271b030c..d37a938392486b735eef1ac44040747e8a15febd 100644
+--- a/src/databases/events.js
++++ b/src/databases/events.js
+@@ -15,8 +15,8 @@ const type = 'events'
+  * @return {module:Databases.Databases-Events} A Events function.
+  * @memberof module:Databases
+  */
+-const Events = () => async ({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption }) => {
+-  const database = await Database({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption })
++const Events = () => async ({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption, signal }) => {
++  const database = await Database({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption, signal })
+ 
+   const { addOperation, log } = database
+ 
+diff --git a/src/databases/keyvalue-indexed.js b/src/databases/keyvalue-indexed.js
+index 5994644be4545feb53c25321ef139fea5fb0b327..930adf49e53cf3898e77f6aa58c1b71f292144f5 100644
+--- a/src/databases/keyvalue-indexed.js
++++ b/src/databases/keyvalue-indexed.js
+@@ -109,7 +109,7 @@ const Index = ({ directory } = {}) => async () => {
+  * function.
+  * @memberof module:Databases
+  */
+-const KeyValueIndexed = () => async ({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption }) => {
++const KeyValueIndexed = () => async ({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption, signal }) => {
+   // Set up the directory for an index
+   directory = pathJoin(directory || './orbitdb', `./${address}/_index/`)
+ 
+@@ -117,7 +117,7 @@ const KeyValueIndexed = () => async ({ ipfs, identity, address, name, access, di
+   const index = await Index({ directory })()
+ 
+   // Set up the underlying KeyValue database
+-  const keyValueStore = await KeyValue()({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate: index.update, encryption })
++  const keyValueStore = await KeyValue()({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate: index.update, encryption, signal })
+ 
+   /**
+    * Gets a value from the store by key.
 diff --git a/src/databases/keyvalue.js b/src/databases/keyvalue.js
 index 74e955d618e846695e18402ad0f6d0be93392285..465ebc28dba156250843718cfcdc0ebc01c1e947 100644
 --- a/src/databases/keyvalue.js
@@ -119,8 +238,525 @@ index 0ed66bacfeb21f2d190f44b5b02eb2df6327852e..008be1e685064a3d17531130f854257f
      if (bytes) {
        return decodeIdentity(bytes)
      }
+diff --git a/src/manifest-store.js b/src/manifest-store.js
+index 85d3ee26ac2d7175b9c4bb9913c1ec4d131cc8ab..773fe97f902bc4b881f918c33fd70fcacec824a3 100644
+--- a/src/manifest-store.js
++++ b/src/manifest-store.js
+@@ -30,7 +30,7 @@ const ManifestStore = async ({ ipfs, storage } = {}) => {
+     return value
+   }
+ 
+-  const create = async ({ name, type, accessController, meta }) => {
++  const create = async ({ name, type, accessController, meta, signal }) => {
+     if (!name) throw new Error('name is required')
+     if (!type) throw new Error('type is required')
+     if (!accessController) throw new Error('accessController is required')
+@@ -47,7 +47,7 @@ const ManifestStore = async ({ ipfs, storage } = {}) => {
+ 
+     const { cid, bytes } = await Block.encode({ value: manifest, codec, hasher })
+     const hash = cid.toString(hashStringEncoding)
+-    await storage.put(hash, bytes)
++    await storage.put(hash, bytes, signal)
+ 
+     return {
+       hash,
+diff --git a/src/oplog/entry.js b/src/oplog/entry.js
+index b18fbf5f4c1e602d8fddf0ef6690ba7abcd42075..2a3dee5d9c7c337c510b13fe016b87de0c67acd0 100644
+--- a/src/oplog/entry.js
++++ b/src/oplog/entry.js
+@@ -113,7 +113,7 @@ const create = async (identity, id, payload, encryptPayloadFn, clock = null, nex
+  * @memberof module:Log~Entry
+  * @private
+  */
+-const verify = async (identity, entry, identities) => {
++const verify = async (identity, entry, identities, signal) => {
+   if (!identity) throw new Error('Identities is required, cannot verify entry')
+   if (!isEntry(entry)) throw new Error('Invalid Log entry')
+   if (!entry.key) throw new Error("Entry doesn't have a key")
+@@ -133,7 +133,7 @@ const verify = async (identity, entry, identities) => {
+   const { bytes } = await Block.encode({ value, codec, hasher })
+ 
+   if (identities) {
+-    const writerIdentity = await identities.getIdentity(entry.identity)
++    const writerIdentity = await identities.getIdentity(entry.identity, signal)
+     if (!writerIdentity || entry.key !== writerIdentity.publicKey) {
+       return false
+     }
+diff --git a/src/oplog/heads.js b/src/oplog/heads.js
+index d51a677b5d39e3e76dd930ddeaa988f8bc0e1ef7..d90d448c46c93997de33cb871a293137f31bc9ec 100644
+--- a/src/oplog/heads.js
++++ b/src/oplog/heads.js
+@@ -9,33 +9,33 @@ import MemoryStorage from '../storage/memory.js'
+ 
+ const DefaultStorage = MemoryStorage
+ 
+-const Heads = async ({ storage, heads, decryptPayloadFn, decryptEntryFn }) => {
++const Heads = async ({ storage, heads, decryptPayloadFn, decryptEntryFn, signal: startSignal }) => {
+   storage = storage || await DefaultStorage()
+ 
+   const encoder = new TextEncoder()
+   const decoder = new TextDecoder()
+ 
+-  const put = async (heads) => {
++  const put = async (heads, signal) => {
+     heads = findHeads(heads)
+     const newHeads = heads.map(e => ({ hash: e.hash, next: e.next }))
+     const bytes = encoder.encode(JSON.stringify(newHeads))
+-    await storage.put('heads', bytes)
++    await storage.put('heads', bytes, signal)
+   }
+ 
+-  const add = async (head) => {
++  const add = async (head, signal) => {
+     const currentHeads = await all()
+     if (currentHeads.find(e => Entry.isEqual(e, head))) {
+       return
+     }
+     const newHeads = findHeads([...currentHeads, head])
+-    await put(newHeads)
++    await put(newHeads, signal)
+     return newHeads
+   }
+ 
+-  const remove = async (hash) => {
++  const remove = async (hash, signal) => {
+     const currentHeads = await all()
+     const newHeads = currentHeads.filter(e => e.hash !== hash)
+-    await put(newHeads)
++    await put(newHeads, signal)
+   }
+ 
+   const iterator = async function * () {
+@@ -64,7 +64,7 @@ const Heads = async ({ storage, heads, decryptPayloadFn, decryptEntryFn }) => {
+ 
+   // Initialize the heads if given as parameter
+   if (heads) {
+-    await put(heads)
++    await put(heads, startSignal)
+   }
+ 
+   return {
+diff --git a/src/oplog/log.js b/src/oplog/log.js
+index bc54fb76fb490b3c43f464e57f51435886e1594b..d7a3cd564961b91f3f6d6c6de2849c93bd7c0dd1 100644
+--- a/src/oplog/log.js
++++ b/src/oplog/log.js
+@@ -12,6 +12,8 @@ import Entry from './entry.js'
+ import Clock, { tickClock } from './clock.js'
+ import ConflictResolution from './conflict-resolution.js'
+ import OplogStore from './oplog-store.js'
++import { taskIgnoringAbort } from '../utils/is-abort.js'
++import { anySignal } from 'any-signal'
+ 
+ const { LastWriteWins, NoZeroes } = ConflictResolution
+ 
+@@ -54,7 +56,7 @@ const DefaultAccessController = async () => {
+  * @memberof module:Log
+  * @instance
+  */
+-const Log = async (identity, { logId, logHeads, access, entryStorage, headsStorage, indexStorage, sortFn, encryption } = {}) => {
++const Log = async (identity, { logId, logHeads, access, entryStorage, headsStorage, indexStorage, sortFn, encryption, signal: startSignal } = {}) => {
+   /**
+    * @namespace Log
+    * @description The instance returned by {@link module:Log}
+@@ -67,6 +69,9 @@ const Log = async (identity, { logId, logHeads, access, entryStorage, headsStora
+     throw new Error('\'logHeads\' argument must be an array')
+   }
+ 
++  const closeController = new AbortController()
++  const closeSignal = closeController.signal
++
+   // Set Log's id
+   const id = logId || randomId()
+ 
+@@ -78,7 +83,7 @@ const Log = async (identity, { logId, logHeads, access, entryStorage, headsStora
+   access = access || await DefaultAccessController()
+ 
+   // Index and storage of entries for this Log
+-  const oplogStore = await OplogStore({ logHeads, entryStorage, indexStorage, headsStorage, encryption })
++  const oplogStore = await OplogStore({ logHeads, entryStorage, indexStorage, headsStorage, encryption, signal: startSignal })
+ 
+   // Conflict-resolution sorting function
+   sortFn = NoZeroes(sortFn || LastWriteWins)
+@@ -93,9 +98,9 @@ const Log = async (identity, { logId, logHeads, access, entryStorage, headsStora
+    * @memberof module:Log~Log
+    * @instance
+    */
+-  const clock = async () => {
++  const clock = async (signal) => {
+     // Find the latest clock from the heads
+-    const maxTime = Math.max(0, (await heads()).reduce(maxClockTimeReducer, 0))
++    const maxTime = Math.max(0, (await heads(signal)).reduce(maxClockTimeReducer, 0))
+     return Clock(identity.publicKey, maxTime)
+   }
+ 
+@@ -106,8 +111,8 @@ const Log = async (identity, { logId, logHeads, access, entryStorage, headsStora
+    * @memberof module:Log~Log
+    * @instance
+    */
+-  const heads = async () => {
+-    const heads_ = await oplogStore.heads()
++  const heads = async (signal) => {
++    const heads_ = await oplogStore.heads(signal)
+     return heads_.sort(sortFn).reverse()
+   }
+ 
+@@ -134,15 +139,15 @@ const Log = async (identity, { logId, logHeads, access, entryStorage, headsStora
+    * @memberof module:Log~Log
+    * @instance
+    */
+-  const get = async (hash) => {
++  const get = async (hash, signal) => {
+     if (!hash) {
+       throw new Error('hash is required')
+     }
+-    return oplogStore.get(hash)
++    return oplogStore.get(hash, signal)
+   }
+ 
+-  const has = async (hash) => {
+-    return oplogStore.has(hash)
++  const has = async (hash, signal) => {
++    return oplogStore.has(hash, signal)
+   }
+ 
+   /**
+@@ -157,13 +162,14 @@ const Log = async (identity, { logId, logHeads, access, entryStorage, headsStora
+    */
+   const append = async (data, options = { referencesCount: 0 }) => {
+     const task = async () => {
++      const combinedSignal = anySignal([options.signal, closeSignal])
+       // 1. Prepare entry
+       // 2. Authorize entry
+       // 3. Store entry
+       // 4. return Entry
+ 
+       // Get current heads of the log
+-      const heads_ = await heads()
++      const heads_ = await heads(combinedSignal)
+       // Create the next pointers from heads
+       const nexts = heads_.map(entry => entry.hash)
+       // Get references (pointers) to multiple entries in the past
+@@ -176,25 +182,25 @@ const Log = async (identity, { logId, logHeads, access, entryStorage, headsStora
+         id,
+         data,
+         encryptPayloadFn,
+-        tickClock(await clock()),
++        tickClock(await clock(combinedSignal)),
+         nexts,
+         refs
+       )
+ 
+       // Authorize the entry
+-      const canAppend = await access.canAppend(entry)
++      const canAppend = await access.canAppend(entry, combinedSignal)
+       if (!canAppend) {
+         throw new Error(`Could not append entry:\nKey "${identity.hash}" is not allowed to write to the log`)
+       }
+ 
+       // Add the entry to the oplog store (=store and index it)
+-      const hash = await oplogStore.setHead(entry)
++      const hash = await oplogStore.setHead(entry, combinedSignal)
+ 
+       // Return the appended entry
+       return { ...entry, hash }
+     }
+ 
+-    return appendQueue.add(task)
++    return appendQueue.add(taskIgnoringAbort(task))
+   }
+ 
+   /**
+@@ -211,7 +217,7 @@ const Log = async (identity, { logId, logHeads, access, entryStorage, headsStora
+    * @memberof module:Log~Log
+    * @instance
+    */
+-  const join = async (log) => {
++  const join = async (log, signal) => {
+     if (!log) {
+       throw new Error('Log instance not defined')
+     }
+@@ -219,9 +225,9 @@ const Log = async (identity, { logId, logHeads, access, entryStorage, headsStora
+       throw new Error('Given argument is not an instance of Log')
+     }
+     await oplogStore.storage.merge(log.storage)
+-    const heads = await log.heads()
++    const heads = await log.heads(signal)
+     for (const entry of heads) {
+-      await joinEntry(entry)
++      await joinEntry(entry, signal)
+     }
+   }
+ 
+@@ -237,88 +243,93 @@ const Log = async (identity, { logId, logHeads, access, entryStorage, headsStora
+    * @memberof module:Log~Log
+    * @instance
+    */
+-  const joinEntry = async (entry) => {
++  const joinEntry = async (entry, signal) => {
+     const task = async () => {
+-      /* 1. Check if the entry is already in the log and return early if it is */
+-      const isAlreadyInTheLog = await has(entry.hash)
+-      if (isAlreadyInTheLog) {
+-        return false
+-      }
+-
+-      const verifyEntry = async (entry) => {
+-        // Check that the Entry belongs to this Log
+-        if (entry.id !== id) {
+-          throw new Error(`Entry's id (${entry.id}) doesn't match the log's id (${id}).`)
+-        }
+-        // Verify if entry is allowed to be added to the log
+-        const canAppend = await access.canAppend(entry)
+-        if (!canAppend) {
+-          throw new Error(`Could not append entry:\nKey "${entry.identity}" is not allowed to write to the log`)
++      const combinedSignal = anySignal([signal, closeSignal])
++      try {
++        /* 1. Check if the entry is already in the log and return early if it is */
++        const isAlreadyInTheLog = await has(entry.hash, combinedSignal)
++        if (isAlreadyInTheLog) {
++          return false
+         }
+-        // Verify signature for the entry, and that it was made with the key
+-        // of the identity the entry names. That identity is loaded through
+-        // the access controller's identities.
+-        const isValid = await Entry.verify(identity, entry, access.identities)
+-        if (!isValid) {
+-          throw new Error(`Could not validate signature for entry "${entry.hash}"`)
++
++        const verifyEntry = async (entry) => {
++          // Check that the Entry belongs to this Log
++          if (entry.id !== id) {
++            throw new Error(`Entry's id (${entry.id}) doesn't match the log's id (${id}).`)
++          }
++          // Verify if entry is allowed to be added to the log
++          const canAppend = await access.canAppend(entry, combinedSignal)
++          if (!canAppend) {
++            throw new Error(`Could not append entry:\nKey "${entry.identity}" is not allowed to write to the log`)
++          }
++          // Verify signature for the entry, and that it was made with the key
++          // of the identity the entry names. That identity is loaded through
++          // the access controller's identities.
++          const isValid = await Entry.verify(identity, entry, access.identities, combinedSignal)
++          if (!isValid) {
++            throw new Error(`Could not validate signature for entry "${entry.hash}"`)
++          }
+         }
+-      }
+ 
+-      /* 2. Verify the entry */
+-      await verifyEntry(entry)
+-
+-      /* 3. Find missing entries and connections (=path in the DAG) to the current heads */
+-      const headsHashes = (await heads()).map(e => e.hash)
+-      const hashesToAdd = new Set([entry.hash])
+-      // Entries already in the log were verified when they joined: skip them
+-      const hashesToGet = new Set()
+-      for (const hash of [...entry.next, ...entry.refs]) {
+-        if (!(await has(hash))) {
+-          hashesToGet.add(hash)
++        /* 2. Verify the entry */
++        await verifyEntry(entry, combinedSignal)
++
++        /* 3. Find missing entries and connections (=path in the DAG) to the current heads */
++        const headsHashes = (await heads(combinedSignal)).map(e => e.hash)
++        const hashesToAdd = new Set([entry.hash])
++        // Entries already in the log were verified when they joined: skip them
++        const hashesToGet = new Set()
++        for (const hash of [...entry.next, ...entry.refs]) {
++          if (!(await has(hash, combinedSignal))) {
++            hashesToGet.add(hash)
++          }
+         }
+-      }
+-      const connectedHeads = new Set()
++        const connectedHeads = new Set()
+ 
+-      const traverseAndVerify = async () => {
+-        const getEntries = Array.from(hashesToGet.values()).map(get)
+-        const entries = await Promise.all(getEntries)
++        const traverseAndVerify = async () => {
++          const getEntries = Array.from(hashesToGet.values()).map(h=>get(h, combinedSignal))
++          const entries = await Promise.all(getEntries)
+ 
+-        for (const e of entries) {
+-          hashesToGet.delete(e.hash)
++          for (const e of entries) {
++            hashesToGet.delete(e.hash)
+ 
+-          await verifyEntry(e)
++            await verifyEntry(e, combinedSignal)
+ 
+-          hashesToAdd.add(e.hash)
++            hashesToAdd.add(e.hash)
+ 
+-          for (const hash of [...e.next, ...e.refs]) {
+-            const isInTheLog = await has(hash)
++            for (const hash of [...e.next, ...e.refs]) {
++              const isInTheLog = await has(hash, combinedSignal)
+ 
+-            if (!isInTheLog && !hashesToAdd.has(hash)) {
+-              hashesToGet.add(hash)
+-            } else if (headsHashes.includes(hash)) {
+-              connectedHeads.add(hash)
++              if (!isInTheLog && !hashesToAdd.has(hash, combinedSignal)) {
++                hashesToGet.add(hash)
++              } else if (headsHashes.includes(hash)) {
++                connectedHeads.add(hash)
++              }
+             }
+           }
+-        }
+ 
+-        if (hashesToGet.size > 0) {
+-          await traverseAndVerify()
++          if (hashesToGet.size > 0) {
++            await traverseAndVerify(combinedSignal)
++          }
+         }
+-      }
+ 
+-      await traverseAndVerify()
++        await traverseAndVerify(combinedSignal)
+ 
+-      /* 4. Add the new entry to heads (=union with current heads) */
+-      await oplogStore.addHead(entry)
+-      /* 5. Add missing entries to the oplog store (=to the log) */
+-      await oplogStore.addVerified(hashesToAdd.values())
+-      /* 6. Remove heads which new entries are connect to */
+-      await oplogStore.removeHeads(connectedHeads.values())
++        /* 4. Add the new entry to heads (=union with current heads) */
++        await oplogStore.addHead(entry, combinedSignal)
++        /* 5. Add missing entries to the oplog store (=to the log) */
++        await oplogStore.addVerified(hashesToAdd.values(), combinedSignal)
++        /* 6. Remove heads which new entries are connect to */
++        await oplogStore.removeHeads(connectedHeads.values(), combinedSignal)
+ 
+-      return true
++        return true
++      } finally {
++        combinedSignal.clear()
++      }
+     }
+ 
+-    return joinQueue.add(task)
++    return joinQueue.add(taskIgnoringAbort(task))
+   }
+ 
+   /**
+@@ -509,6 +520,7 @@ const Log = async (identity, { logId, logHeads, access, entryStorage, headsStora
+    * @instance
+    */
+   const close = async () => {
++    closeController.abort()
+     await appendQueue.onIdle()
+     await joinQueue.onIdle()
+     await oplogStore.close()
+diff --git a/src/oplog/oplog-store.js b/src/oplog/oplog-store.js
+index 1b56421626f15271762182adb78b6cafc0eee341..54d16d37edbddd2da9b16d6ff155b8fff51b8d04 100644
+--- a/src/oplog/oplog-store.js
++++ b/src/oplog/oplog-store.js
+@@ -5,7 +5,7 @@ import MemoryStorage from '../storage/memory.js'
+ // Default storage for storing the Log and its entries. Default: Memory. Options: Memory, LRU, IPFS.
+ const DefaultStorage = MemoryStorage
+ 
+-const OplogStore = async ({ logHeads, entryStorage, headsStorage, indexStorage, encryption }) => {
++const OplogStore = async ({ logHeads, entryStorage, headsStorage, indexStorage, encryption, signal: startSignal }) => {
+   // Setup encryption and decryption functions
+   const encryptEntryFn = encryption?.replication?.encrypt
+   const decryptEntryFn = encryption?.replication?.decrypt
+@@ -18,70 +18,70 @@ const OplogStore = async ({ logHeads, entryStorage, headsStorage, indexStorage,
+   // Heads storage
+   headsStorage = headsStorage || await DefaultStorage()
+   // Add heads to the state storage, ie. init the log state
+-  const _heads = await Heads({ storage: headsStorage, heads: logHeads, decryptPayloadFn, decryptEntryFn })
++  const _heads = await Heads({ storage: headsStorage, heads: logHeads, decryptPayloadFn, decryptEntryFn, signal: startSignal })
+ 
+-  const get = async (hash) => {
+-    const bytes = await _entries.get(hash)
++  const get = async (hash, signal) => {
++    const bytes = await _entries.get(hash, signal)
+     if (bytes) {
+       const entry = await Entry.decode(bytes, decryptEntryFn, decryptPayloadFn)
+       return entry
+     }
+   }
+ 
+-  const getBytes = async (hash) => {
+-    return _entries.get(hash)
++  const getBytes = async (hash, signal) => {
++    return _entries.get(hash, signal)
+   }
+ 
+-  const has = async (hash) => {
+-    const entry = await _index.get(hash)
++  const has = async (hash, signal) => {
++    const entry = await _index.get(hash, signal)
+     return entry != null
+   }
+ 
+-  const heads = async () => {
++  const heads = async (signal) => {
+     const heads_ = []
+     for (const { hash } of await _heads.all()) {
+-      const head = await get(hash)
++      const head = await get(hash, signal)
+       heads_.push(head)
+     }
+     return heads_
+   }
+ 
+-  const setHead = async (entry) => {
++  const setHead = async (entry, signal) => {
+     const { hash, bytes } = await Entry.encode(entry, encryptEntryFn, encryptPayloadFn)
+     // Add entry to the entry storage
+-    await _entries.put(hash, bytes)
++    await _entries.put(hash, bytes, signal)
+     // Add entry to the entry index
+-    await _index.put(hash, true)
++    await _index.put(hash, true, signal)
+     // The appended entry is now the latest head
+-    await _heads.set([{ hash, next: entry.next }])
++    await _heads.set([{ hash, next: entry.next }], signal)
+ 
+     return hash
+   }
+ 
+-  const addHead = async (entry) => {
++  const addHead = async (entry, signal) => {
+     // Add entry to the entry storage
+     const { hash, bytes } = await Entry.encode(entry, encryptEntryFn, encryptPayloadFn)
+     await _entries.put(hash, bytes)
+ 
+     /* 7. Add the new entry to heads (=union with current heads) */
+-    await _heads.add(entry)
++    await _heads.add(entry, signal)
+     return entry.hash
+   }
+ 
+-  const removeHeads = async (hashes) => {
++  const removeHeads = async (hashes, signal) => {
+     /* 5. Remove heads which new entries are connect to */
+     for (const hash of hashes) {
+-      await _heads.remove(hash)
++      await _heads.remove(hash, signal)
+     }
+   }
+ 
+-  const addVerified = async (hashes) => {
++  const addVerified = async (hashes, signal) => {
+     /* 4. Add missing entries to the index (=to the log) */
+     for (const hash of hashes) {
+-      await _index.put(hash, true)
++      await _index.put(hash, true, signal)
+       /* 5. Add new entry to entries (for pinning) */
+       if (_entries.persist) {
+-        await _entries.persist(hash)
++        await _entries.persist(hash, signal)
+       }
+     }
+   }
 diff --git a/src/orbitdb.js b/src/orbitdb.js
-index e726215409e65378878b376319bb2a66fa14da4f..586a1917c0e25121f615cfbb59399aad3c20400a 100644
+index e726215409e65378878b376319bb2a66fa14da4f..65295eba0c2f82e845db838390c7e8ed2001588d 100644
 --- a/src/orbitdb.js
 +++ b/src/orbitdb.js
 @@ -11,6 +11,7 @@ import { createId } from './utils/index.js'
@@ -131,7 +767,7 @@ index e726215409e65378878b376319bb2a66fa14da4f..586a1917c0e25121f615cfbb59399aad
  
  const DefaultDatabaseType = 'events'
  
-@@ -116,61 +117,65 @@ const OrbitDB = async ({ ipfs, id, identity, identities, directory } = {}) => {
+@@ -116,61 +117,67 @@ const OrbitDB = async ({ ipfs, id, identity, identities, directory } = {}) => {
     * @async
     */
    const open = async (address, { type, meta, sync, Database, AccessController, headsStorage, entryStorage, indexStorage, referencesCount, encryption, signal } = {}) => {
@@ -233,22 +869,150 @@ index e726215409e65378878b376319bb2a66fa14da4f..586a1917c0e25121f615cfbb59399aad
 -    return db
 +      return db
 +    } catch (e) {
++      // If any error was thrown, make sure we close both the db and the access controller, if they were initialised
 +      if (db) await db.close()
-+      else if (accessController) await accessController.close()
++      else if (accessController) await accessController.close()  // Only if we didn't get to create the db, otherwise the db closes its access controller itself
++      throw e
 +    }
    }
  
    const onDatabaseClosed = (address) => () => {
+diff --git a/src/storage/ipfs-block.js b/src/storage/ipfs-block.js
+index 3a180b58cb17d0055e83e2da95fd3faf06221d12..eb9c999a7be9d602f7ba75319b89e7c8da66398d 100644
+--- a/src/storage/ipfs-block.js
++++ b/src/storage/ipfs-block.js
+@@ -88,9 +88,18 @@ const IPFSBlockStorage = async ({ ipfs, pin, timeout } = {}) => {
+   }
+ 
+   const persist = async (hash, signal) => {
+-    const cid = CID.parse(hash, base58btc)
+-    if (pin && !(await ipfs.pins.isPinned(cid, { signal }))) {
+-      await drain(ipfs.pins.add(cid, { signal }))
++    const combinedSignal = anySignal([
++      shutDownController.signal,
++      AbortSignal.timeout(timeout ?? DefaultTimeout),
++      signal
++    ])
++    try {
++      const cid = CID.parse(hash, base58btc)
++      if (pin && !(await ipfs.pins.isPinned(cid, { signal: combinedSignal }))) {
++        await drain(ipfs.pins.add(cid, { signal: combinedSignal }))
++      }
++    } finally {
++      combinedSignal.clear()
+     }
+   }
+ 
 diff --git a/src/sync.js b/src/sync.js
-index 9222222c81756e4d956ec73821c2d90242d1c0f5..23aa18e72e51c4c977396746c316ce2113398fce 100644
+index 9222222c81756e4d956ec73821c2d90242d1c0f5..0b48aaea35cdeb7d187a034dc1fa98530bc8e407 100644
 --- a/src/sync.js
 +++ b/src/sync.js
-@@ -109,6 +109,8 @@ const Sync = async ({ ipfs, log, events, onSynced, start, timeout }) => {
+@@ -3,6 +3,7 @@ import { EventEmitter } from 'events'
+ import { TimeoutController } from 'timeout-abort-controller'
+ import pathJoin from './utils/path-join.js'
+ import { Entry } from './oplog/index.js'
++import { anySignal } from 'any-signal'
+ 
+ const DefaultTimeout = 30000 // 30 seconds
+ 
+@@ -109,6 +110,9 @@ const Sync = async ({ ipfs, log, events, onSynced, start, timeout }) => {
    if (!ipfs) throw new Error('An instance of ipfs is required.')
    if (!log) throw new Error('An instance of log is required.')
  
 +  const closeController = new AbortController()
++  const closeSignal = closeController.signal
 +
    const libp2p = ipfs.libp2p
    const pubsub = ipfs.libp2p.services.pubsub
  
+@@ -139,14 +143,14 @@ const Sync = async ({ ipfs, log, events, onSynced, start, timeout }) => {
+   let started = false
+ 
+   const onPeerJoined = async (peerId) => {
+-    const heads = await log.heads()
++    const heads = await log.heads(closeSignal)
+     events.emit('join', peerId, heads)
+   }
+ 
+   const sendHeads = async (stream) => {
+-    const heads = await log.heads()
++    const heads = await log.heads(closeSignal)
+     for (const { hash } of heads) {
+-      const bytes = await log.storage.get(hash)
++      const bytes = await log.storage.get(hash, closeSignal)
+       if (bytes) {
+         stream.send(bytes)
+       }
+@@ -194,11 +198,12 @@ const Sync = async ({ ipfs, log, events, onSynced, start, timeout }) => {
+         }
+         const timeoutController = new TimeoutController(timeout)
+         const { signal } = timeoutController
++        const combinedSignal = anySignal([signal, closeSignal])
+         try {
+           peers.add(peerId)
+           // Heads are small and fit a circuit relay's limits, so they are
+           // exchanged before a relayed connection is upgraded to a direct one.
+-          const stream = await libp2p.dialProtocol(remotePeer, headsSyncAddress, { signal, runOnLimitedConnection: true })
++          const stream = await libp2p.dialProtocol(remotePeer, headsSyncAddress, { signal: combinedSignal, runOnLimitedConnection: true })
+           await Promise.all([
+             receiveHeads(peerId, stream),
+             sendHeads(stream).then(() => stream.close())
+@@ -214,6 +219,7 @@ const Sync = async ({ ipfs, log, events, onSynced, start, timeout }) => {
+             events.emit('error', e)
+           }
+         } finally {
++          combinedSignal.clear()
+           if (timeoutController) {
+             timeoutController.clear()
+           }
+@@ -256,10 +262,15 @@ const Sync = async ({ ipfs, log, events, onSynced, start, timeout }) => {
+    * @memberof module:Sync~Sync
+    * @instance
+    */
+-  const add = async (entry) => {
++  const add = async (entry, signal) => {
+     if (started && entry && entry.hash) {
+-      const bytes = await log.storage.get(entry.hash)
+-      await pubsub.publish(address, bytes)
++      const combinedSignal = anySignal([signal, closeSignal])
++      try {
++        const bytes = await log.storage.get(entry.hash, combinedSignal)
++        await pubsub.publish(address, bytes)
++      } finally {
++        combinedSignal.clear()
++      }
+     }
+   }
+ 
+@@ -272,7 +283,9 @@ const Sync = async ({ ipfs, log, events, onSynced, start, timeout }) => {
+   const stopSync = async () => {
+     if (started) {
+       started = false
+-      await queue.clear()
++      closeController.abort()
++      queue.clear()
++      await queue.onIdle()
+       pubsub.removeEventListener('subscription-change', handlePeerSubscribed)
+       pubsub.removeEventListener('message', handleUpdateMessage)
+       await libp2p.unhandle(headsSyncAddress)
+diff --git a/src/utils/is-abort.js b/src/utils/is-abort.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..a8c813220074dfbe0bd034a0bb86cb57009a8ed5
+--- /dev/null
++++ b/src/utils/is-abort.js
+@@ -0,0 +1,14 @@
++export const isAbortError = (error) => {
++  if (error instanceof AggregateError) {
++    return error.errors.some(e => isAbortError(e))
++  }
++  return error.toString().includes("AbortError")
++}
++
++export const taskIgnoringAbort = (task) => async () => {
++  try {
++    return await task()
++  } catch (e) {
++    if (!isAbortError(e)) throw e
++  }
++}
+\ No newline at end of file

@@ -6,7 +6,7 @@ index 5bf8654a8eb533c7f1c79f2340eed32b7395877c..6168346c59df15ebe3b7d52833ce1eb3
      "@libp2p/crypto": "^5.1.14",
      "any-signal": "^4.1.1",
      "it-pipe": "^3.0.1",
-+    "it-drain": "^3.0.12",
++>    "it-drain": "^3.0.12",
      "level": "^10.0.0",
      "lru": "^3.1.0",
      "multiformats": "^13.4.2",
@@ -76,16 +76,16 @@ index 6c84ef3c0370e7bae0bc7cafabce015840c36f86..80e0d17e4cff8ab4150ae2911a5bfdc5
  
    encryption = encryption || {}
  
--  const log = await Log(identity, { logId: address, access, entryStorage, headsStorage, indexStorage, encryption })
-+  const localController = new AbortController()
-+  const log = await Log(identity, { logId: address, access, entryStorage, headsStorage, indexStorage, encryption, signal:  anySignal([signal, localController.signal]) })
+->  const log = await Log(identity, { logId: address, access, entryStorage, headsStorage, indexStorage, encryption })
++>  const localController = new AbortController()
++>  const log = await Log(identity, { logId: address, access, entryStorage, headsStorage, indexStorage, encryption, signal:  anySignal([signal, localController.signal]) })
  
    const events = new EventEmitter()
  
    const queue = new PQueue({ concurrency: 1 })
  
-+  let status = "open"
-+
++>  let status = "open"
++>
    /**
     * Adds an operation to the oplog.
     * @function addOperation
@@ -93,18 +93,18 @@ index 6c84ef3c0370e7bae0bc7cafabce015840c36f86..80e0d17e4cff8ab4150ae2911a5bfdc5
     * @async
     */
    const close = async () => {
-+    if (status === "closed") return
-+    else if (status === "closing") return new Promise(resolve=>events.once('close', resolve))
-+    
-+    status = "closing"
-+    localController.abort()
++>    if (status === "closed") return
++>    else if (status === "closing") return new Promise(resolve=>events.once('close', resolve))
++>    
++>    status = "closing"
++>    localController.abort()
      await sync.stop()
      await queue.onIdle()
      await log.close()
      if (access && access.close) {
        await access.close()
      }
-+    status = "closed"
++>    status = "closed"
      events.emit('close')
    }
  
@@ -112,8 +112,8 @@ index 6c84ef3c0370e7bae0bc7cafabce015840c36f86..80e0d17e4cff8ab4150ae2911a5bfdc5
      events.emit('drop')
    }
  
--  const sync = await Sync({ ipfs, log, events, onSynced: applyOperation, start: syncAutomatically })
-+  const sync = await Sync({ ipfs, log, events, onSynced: applyOperation, start: syncAutomatically, signal })
+->  const sync = await Sync({ ipfs, log, events, onSynced: applyOperation, start: syncAutomatically })
++>  const sync = await Sync({ ipfs, log, events, onSynced: applyOperation, start: syncAutomatically, signal })
  
    return {
      /**
@@ -125,10 +125,10 @@ index ffd3cfa1495e590f9ac8d03bad171c9477201a1a..7c73e8328816bddf462a7c54775c16a6
   * @return {module:Databases.Databases-Documents} A Documents function.
   * @memberof module:Databases
   */
--const Documents = ({ indexBy } = DefaultOptions) => async ({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encrypt }) => {
--  const database = await Database({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, encrypt })
-+const Documents = ({ indexBy } = DefaultOptions) => async ({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encrypt, signal }) => {
-+  const database = await Database({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encrypt, signal })
+->const Documents = ({ indexBy } = DefaultOptions) => async ({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encrypt }) => {
+->  const database = await Database({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, encrypt })
++>const Documents = ({ indexBy } = DefaultOptions) => async ({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encrypt, signal }) => {
++>  const database = await Database({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encrypt, signal })
  
    const { addOperation, log } = database
  
@@ -140,10 +140,10 @@ index b68e782ffe12fa82a227b6680e5dce66271b030c..d37a938392486b735eef1ac44040747e
   * @return {module:Databases.Databases-Events} A Events function.
   * @memberof module:Databases
   */
--const Events = () => async ({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption }) => {
--  const database = await Database({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption })
-+const Events = () => async ({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption, signal }) => {
-+  const database = await Database({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption, signal })
+->const Events = () => async ({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption }) => {
+->  const database = await Database({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption })
++>const Events = () => async ({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption, signal }) => {
++>  const database = await Database({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption, signal })
  
    const { addOperation, log } = database
  
@@ -155,8 +155,8 @@ index 5994644be4545feb53c25321ef139fea5fb0b327..930adf49e53cf3898e77f6aa58c1b71f
   * function.
   * @memberof module:Databases
   */
--const KeyValueIndexed = () => async ({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption }) => {
-+const KeyValueIndexed = () => async ({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption, signal }) => {
+->const KeyValueIndexed = () => async ({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption }) => {
++>const KeyValueIndexed = () => async ({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption, signal }) => {
    // Set up the directory for an index
    directory = pathJoin(directory || './orbitdb', `./${address}/_index/`)
  
@@ -164,8 +164,8 @@ index 5994644be4545feb53c25321ef139fea5fb0b327..930adf49e53cf3898e77f6aa58c1b71f
    const index = await Index({ directory })()
  
    // Set up the underlying KeyValue database
--  const keyValueStore = await KeyValue()({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate: index.update, encryption })
-+  const keyValueStore = await KeyValue()({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate: index.update, encryption, signal })
+->  const keyValueStore = await KeyValue()({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate: index.update, encryption })
++>  const keyValueStore = await KeyValue()({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate: index.update, encryption, signal })
  
    /**
     * Gets a value from the store by key.
@@ -177,10 +177,10 @@ index 74e955d618e846695e18402ad0f6d0be93392285..465ebc28dba156250843718cfcdc0ebc
   * @return {module:Databases.Databases-KeyValue} A KeyValue function.
   * @memberof module:Databases
   */
--const KeyValue = () => async ({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption }) => {
--  const database = await Database({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption })
-+const KeyValue = () => async ({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption, signal }) => {
-+  const database = await Database({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption, signal })
+->const KeyValue = () => async ({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption }) => {
+->  const database = await Database({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption })
++>const KeyValue = () => async ({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption, signal }) => {
++>  const database = await Database({ ipfs, identity, address, name, access, directory, meta, headsStorage, entryStorage, indexStorage, referencesCount, syncAutomatically, onUpdate, encryption, signal })
  
    const { addOperation, log } = database
  
@@ -192,10 +192,10 @@ index d08d879af6cd83fba553f6887a01a21c562b4511..76b68f82bfca23d0f81e80f005b6e5a4
     * @memberof module:Identities~Identities
     * @instance
     */
--  const getIdentity = async (hash) => {
--    const bytes = await storage.get(hash)
-+  const getIdentity = async (hash, signal) => {
-+    const bytes = await storage.get(hash, signal)
+->  const getIdentity = async (hash) => {
+->    const bytes = await storage.get(hash)
++>  const getIdentity = async (hash, signal) => {
++>    const bytes = await storage.get(hash, signal)
      if (bytes) {
        return decodeIdentity(bytes)
      }
@@ -207,8 +207,8 @@ index 85d3ee26ac2d7175b9c4bb9913c1ec4d131cc8ab..773fe97f902bc4b881f918c33fd70fca
      return value
    }
  
--  const create = async ({ name, type, accessController, meta }) => {
-+  const create = async ({ name, type, accessController, meta, signal }) => {
+->  const create = async ({ name, type, accessController, meta }) => {
++>  const create = async ({ name, type, accessController, meta, signal }) => {
      if (!name) throw new Error('name is required')
      if (!type) throw new Error('type is required')
      if (!accessController) throw new Error('accessController is required')
@@ -216,8 +216,8 @@ index 85d3ee26ac2d7175b9c4bb9913c1ec4d131cc8ab..773fe97f902bc4b881f918c33fd70fca
  
      const { cid, bytes } = await Block.encode({ value: manifest, codec, hasher })
      const hash = cid.toString(hashStringEncoding)
--    await storage.put(hash, bytes)
-+    await storage.put(hash, bytes, signal)
+->    await storage.put(hash, bytes)
++>    await storage.put(hash, bytes, signal)
  
      return {
        hash,
@@ -493,8 +493,8 @@ index e256cd350ce8f4e2d23911eed80f95013ffea5f9..2af71c61bd94a655a0cf337529e08248
     */
    const add = async (entry) => {
      if (started && entry && entry.hash) {
--      const bytes = await log.storage.get(entry.hash)
-+      const bytes = await log.storage.get(entry.hash, signal)
+->      const bytes = await log.storage.get(entry.hash)
++>      const bytes = await log.storage.get(entry.hash, signal)
        await pubsub.publish(address, bytes)
      }
    }
