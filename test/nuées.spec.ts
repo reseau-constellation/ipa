@@ -4705,20 +4705,27 @@ describe("Nuées", function () {
       const nomTableau1 = "Tableau 1";
 
       before(async () => {
+        console.log("ici nuées.spec.ts exportation 0")
         idNuée = await constl.nuées.créerNuée();
+        console.log("ici nuées.spec.ts exportation 1")
         idTableau1 = await constl.nuées.ajouterTableau({ idNuée });
+        console.log("ici nuées.spec.ts exportation 2")
         idTableau2 = await constl.nuées.ajouterTableau({ idNuée });
+        console.log("ici nuées.spec.ts exportation 3")
 
         idColFichier = await constl.nuées.tableaux.ajouterColonne({
           idStructure: idNuée,
           idTableau: idTableau1,
         });
+        console.log("ici nuées.spec.ts exportation 4")
 
         schéma = await constl.nuées.créerSchémaDeNuée({
           idNuée,
           licence: "ODbl-1_0",
         });
+        console.log("ici nuées.spec.ts exportation 5")
         idBd = await constl.bds.créerBdDeSchéma({ schéma });
+        console.log("ici nuées.spec.ts exportation 6")
       });
 
       it("noms nuée", async () => {
