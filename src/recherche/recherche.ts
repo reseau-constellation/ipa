@@ -1,5 +1,4 @@
 import { ignorerNonDéfinis, suivreDeFonctionListe } from "@constl/utils-ipa";
-import { moyenne } from "../utils.ts";
 import { stabiliser } from "../nébuleuse/utils.ts";
 import { cacheSuivi } from "../nébuleuse/cache.ts";
 import {

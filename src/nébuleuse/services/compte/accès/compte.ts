@@ -1,7 +1,7 @@
 import { isValidAddress } from "@orbitdb/core";
 import PQueue from "p-queue";
 import { TypedEmitter } from "tiny-typed-emitter";
-import { anySignal, type ClearableSignal } from "any-signal";
+import { anySignal } from "any-signal";
 import {
   MEMBRE,
   type Rôle,

@@ -14,7 +14,6 @@ import { sha256 } from "multiformats/hashes/sha2";
 import * as dagCbor from "@ipld/dag-cbor";
 import { MODÉRATRICE, type Rôle, rôles } from "@constl/interface/accès";
 import { mandatOrbite } from "../../orbite/mandat.ts";
-import { estErreurAvortée, pSignal } from "../../../utils.ts";
 import { AccèsParComptes } from "./compte.ts";
 
 export const nomType = "contrôleur-accès-nébuleuse";
