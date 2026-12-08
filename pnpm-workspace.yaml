@@ -25,6 +25,6 @@ overrides:
 
 patchedDependencies:
   '@chriscdn/promise-semaphore': patches/@chriscdn__promise-semaphore.patch
-  '@libp2p/gossipsub': patches/@libp2p__gossipsub.patch
+  "@libp2p/gossipsub": patches/@libp2p__gossipsub.patch
+#   '@libp2p/gossipsub': patches/@libp2p__gossipsub.patch
   "@orbitdb/core": patches/@orbitdb__core.patch
-  # '@orbitdb/core': patches/@orbitdb__core.patch

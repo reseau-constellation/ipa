@@ -1,8 +1,8 @@
 diff --git a/dist/src/gossipsub.js b/dist/src/gossipsub.js
-index a341a31acbd8bee8fa49754d4e08c186578d4deb..c176184868a3c2b3c670df648de1eade72eb3524 100644
+index 3a0ccf4def04b4c286bb9ec555d5190eef7fa799..be9182fded337615abf8d553c61f741c9c934a55 100644
 --- a/dist/src/gossipsub.js
 +++ b/dist/src/gossipsub.js
-@@ -488,7 +488,7 @@ export class GossipSub extends TypedEventEmitter {
+@@ -491,7 +491,7 @@ export class GossipSub extends TypedEventEmitter {
          // TODO make this behavior more robust
          // This behavior is different than for inbound streams
          // If an outbound stream already exists, don't create a new stream
@@ -11,7 +11,7 @@ index a341a31acbd8bee8fa49754d4e08c186578d4deb..c176184868a3c2b3c670df648de1eade
              return;
          }
          try {
-@@ -1420,7 +1420,7 @@ export class GossipSub extends TypedEventEmitter {
+@@ -1454,7 +1454,7 @@ export class GossipSub extends TypedEventEmitter {
      async directConnect() {
          const toconnect = [];
          this.direct.forEach((id) => {
@@ -20,7 +20,7 @@ index a341a31acbd8bee8fa49754d4e08c186578d4deb..c176184868a3c2b3c670df648de1eade
                  toconnect.push(id);
              }
          });
-@@ -1989,7 +1989,7 @@ export class GossipSub extends TypedEventEmitter {
+@@ -2023,7 +2023,7 @@ export class GossipSub extends TypedEventEmitter {
          }
          const rpcBytes = RPC.encode(rpc);
          try {
