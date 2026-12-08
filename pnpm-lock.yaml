@@ -197,7 +197,7 @@ importers:
     dependencies:
       '@chriscdn/promise-semaphore':
         specifier: ^4.0.1
-        version: 4.0.1(patch_hash=56485bc386c17e3fae3c8aaf1873f0bc0a508314079e3eb955fe37f8747068d8)
+        version: 4.0.2(patch_hash=56485bc386c17e3fae3c8aaf1873f0bc0a508314079e3eb955fe37f8747068d8)
       '@constl/bohr-db':
         specifier: ^2.3.1
         version: 2.3.1(supports-color@10.2.2)
@@ -1075,8 +1075,8 @@ packages:
   '@chainsafe/netmask@2.0.0':
     resolution: {integrity: sha512-I3Z+6SWUoaljh3TBzCnCxjlUyN8tA+NAk5L6m9IxvCf1BENQTePzPMis97CoN/iMW1St3WN+AWCCRp+TTBRiDg==}
 
-  '@chriscdn/promise-semaphore@4.0.1':
-    resolution: {integrity: sha512-QSVngs1DChAGX2/qtIREPvhSo1kltI/PWgEGBg+7Rw9S8iemVqW6okaStKsBDwOdVmRxp2UfsVWfePi5M8yARg==}
+  '@chriscdn/promise-semaphore@4.0.2':
+    resolution: {integrity: sha512-9TgfqS8kmaYhzEPc92e2zbtx7V7snZ+w8nvK4uO7u7JcLLeMOIUB8G9+5kE+LfD2lehmFXLAUv53vr4zJx1YRQ==}
 
   '@colors/colors@1.5.0':
     resolution: {integrity: sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ==}
@@ -8540,7 +8540,7 @@ snapshots:
     dependencies:
       '@chainsafe/is-ip': 2.1.0
 
-  '@chriscdn/promise-semaphore@4.0.1(patch_hash=56485bc386c17e3fae3c8aaf1873f0bc0a508314079e3eb955fe37f8747068d8)': {}
+  '@chriscdn/promise-semaphore@4.0.2(patch_hash=56485bc386c17e3fae3c8aaf1873f0bc0a508314079e3eb955fe37f8747068d8)': {}
 
   '@colors/colors@1.5.0': {}
 
