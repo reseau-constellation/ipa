@@ -195,7 +195,7 @@ export abstract class ServiceDonnéesAppli<
     idCompte?: string;
   }): Promise<Oublier> {
     const compte = this.service("compte");
-    return compte.suivreBd({
+    return await compte.suivreBd({
       f: async (bd) => {
         if (!bd) {
           await f(undefined);

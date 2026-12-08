@@ -119,7 +119,7 @@ export class ServiceDispositifs extends ServiceDonnéesAppli<
     const compte = this.service("compte");
     return await suivreDeFonctionListe({
       fListe: async ({ fSuivreRacine }) =>
-        compte.suivreDispositifsAutorisés({ idCompte, f: fSuivreRacine }),
+        await compte.suivreDispositifsAutorisés({ idCompte, f: fSuivreRacine }),
       fBranche: async ({ fSuivreBranche, id: idDispositif }) =>
         await this.suivreInfoDispositif({
           f: (infos) => fSuivreBranche({ ...(infos || {}), idDispositif }),

@@ -439,13 +439,13 @@ export class TableauxBds extends Tableaux {
 
     const oublierDonnées = await suivreFonctionImbriquée({
       fRacine: async ({ fSuivreRacine }) =>
-        this.suivreTableau({
+        await this.suivreTableau({
           idStructure,
           idTableau,
           f: async (tableau) => await fSuivreRacine(tableau?.données),
         }),
       fSuivre: async ({ id: idDonnées, fSuivre }) =>
-        orbite.suivreDonnéesBdEmboîtée({
+        await orbite.suivreDonnéesBdEmboîtée({
           id: idDonnées,
           schéma: schémaDonnéesTableau,
           f: fSuivre,
@@ -1258,7 +1258,7 @@ export class TableauxBds extends Tableaux {
         }: {
           fSuivreRacine: (éléments: string[]) => Promise<void>;
         }) =>
-          this.suivreVariables({ idStructure, idTableau, f: fSuivreRacine }),
+          await this.suivreVariables({ idStructure, idTableau, f: fSuivreRacine }),
         f: async (noms: { idVar: string; noms: TraducsTexte }[]) => {
           info.nomsVariables = Object.fromEntries(
             noms.map((n) => [n.idVar, n.noms]),
