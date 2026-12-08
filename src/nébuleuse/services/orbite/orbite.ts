@@ -376,8 +376,9 @@ export class ServiceOrbite<
         if (!estErreurAvortée(e)) {
           journal.écrire({
             message:
-              "Erreur ouverture données Orbite : " + e.toString() + e.stack ||
-              "",
+              "Erreur ouverture données Orbite dans suivi bd : " +
+                e.toString() +
+                e.stack || "",
           });
         }
       });

@@ -6,7 +6,7 @@ import { expect } from "aegir/chai";
 import { générerFonctionValidation } from "../src/règles.ts";
 import type { DagCborEncodable } from "@orbitdb/core";
 import type { FonctionValidation } from "../src/règles.ts";
-import type { CatégorieBaseVariables } from "@constl/interface/variables";
+import type { CatégorieBaseVariable } from "@constl/interface/variables";
 import type {
   RègleColonne,
   RègleExiste,
@@ -21,7 +21,7 @@ import type {
 import type { DonnéesRangéeTableau } from "@constl/interface/tableaux";
 
 const catégories: {
-  [key in CatégorieBaseVariables]: {
+  [key in CatégorieBaseVariable]: {
     valides: DagCborEncodable[];
     invalides: DagCborEncodable[];
   };
@@ -131,13 +131,13 @@ describe("Validation", function () {
   describe("valider catégories", function () {
     Object.keys(catégories).forEach((cat) => {
       describe(cat + " valides", function () {
-        catégories[cat as CatégorieBaseVariables].valides.forEach((val) => {
+        catégories[cat as CatégorieBaseVariable].valides.forEach((val) => {
           it(`${val}`, () => {
             const valide = validerCatégorieVal({
               val,
               catégorie: {
                 type: "simple",
-                catégorie: cat as CatégorieBaseVariables,
+                catégorie: cat as CatégorieBaseVariable,
               },
             });
             expect(valide).to.be.true();
@@ -145,13 +145,13 @@ describe("Validation", function () {
         });
       });
       describe(cat + " non valides", function () {
-        catégories[cat as CatégorieBaseVariables].invalides.forEach((val) => {
+        catégories[cat as CatégorieBaseVariable].invalides.forEach((val) => {
           it(JSON.stringify(val), () => {
             const valide = validerCatégorieVal({
               val,
               catégorie: {
                 type: "simple",
-                catégorie: cat as CatégorieBaseVariables,
+                catégorie: cat as CatégorieBaseVariable,
               },
             });
             expect(valide).to.be.false();

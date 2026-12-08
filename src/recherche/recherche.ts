@@ -1,5 +1,4 @@
 import { ignorerNonDéfinis, suivreDeFonctionListe } from "@constl/utils-ipa";
-import { moyenne } from "../utils.ts";
 import { stabiliser } from "../nébuleuse/utils.ts";
 import { cacheSuivi } from "../nébuleuse/cache.ts";
 import {
@@ -73,7 +72,7 @@ export class Recherche<S extends ServicesNécessairesRecherche> {
     // Si on veut dédupliquer fFinale, il faudra inclure `n` dans ses paramètres
     const fFinale = async (résultats: RésultatAvecProfondeur[]) => {
       const résultatsOrdonnés = résultats.toSorted(
-        (a, b) => b.score - a.score, // Ordre décroissant
+        (a, b) => b.résultat.score - a.résultat.score, // Ordre décroissant
       );
       const résultatsTroncés =
         n === undefined ? résultatsOrdonnés : résultatsOrdonnés.slice(0, n);
@@ -135,15 +134,11 @@ export class Recherche<S extends ServicesNécessairesRecherche> {
       confiance?: number;
       qualité?: number;
     }): number => {
-      const POIDS_RESTANT = (1 - POIDS_SCORE_RÉSULTAT) * 3;
+      const POIDS_RESTANT = 1 - POIDS_SCORE_RÉSULTAT;
+
       return (
-        résultat *
-        POIDS_SCORE_RÉSULTAT *
-        3 *
-        moyenne([
-          (confiance * POIDS_RESTANT) / 2,
-          (qualité * POIDS_RESTANT) / 2,
-        ])
+        résultat * POIDS_SCORE_RÉSULTAT +
+        ((confiance + qualité) / 2) * POIDS_RESTANT
       );
     };
 
@@ -175,15 +170,21 @@ export class Recherche<S extends ServicesNécessairesRecherche> {
             qualité?: number;
           } = {};
           const fFinaleBranche = async () => {
-            if (info.résultat)
+            if (info.résultat) {
+              const score = résoudreScore({
+                ...info,
+                résultat: info.résultat.score,
+              });
               return await fSuivreBranche({
-                résultat: { id: idObjet, résultatObjectif: info.résultat },
-                score: résoudreScore({
-                  ...info,
-                  résultat: info.résultat.score,
-                }),
+                résultat: {
+                  id: idObjet,
+                  résultatObjectif: info.résultat,
+                  score,
+                },
+                score,
                 profondeur: branche.profondeur,
               });
+            }
             // Nécessaire si jamais le résultat change et devient `undefined`
             else await fSuivreBranche(undefined);
           };
@@ -204,14 +205,14 @@ export class Recherche<S extends ServicesNécessairesRecherche> {
             fSuivi: async () => {
               const oublierConfiance = await fConfiance({
                 idObjet,
-                f: async (confiance) => {
+                f: async (confiance: number) => {
                   info.confiance = confiance;
                   await fFinaleBranche();
                 },
               });
               const oublierQualité = await fQualité({
                 idObjet,
-                f: async (qualité) => {
+                f: async (qualité: number) => {
                   info.qualité = qualité;
                   await fFinaleBranche();
                 },
@@ -325,7 +326,7 @@ export abstract class RechercheObjets<
           fSuivreBranche,
         }: {
           id: string;
-          fSuivreBranche: Suivi<RésultatRecherche<T>>;
+          fSuivreBranche: Suivi<Omit<RésultatRecherche<T>, "score">>;
         }): Promise<Oublier> =>
           await fObjectif({
             services: this.service,

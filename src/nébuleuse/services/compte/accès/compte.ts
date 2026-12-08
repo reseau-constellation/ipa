@@ -1,7 +1,7 @@
 import { isValidAddress } from "@orbitdb/core";
 import PQueue from "p-queue";
 import { TypedEmitter } from "tiny-typed-emitter";
-import { anySignal, type ClearableSignal } from "any-signal";
+import { anySignal } from "any-signal";
 import {
   MEMBRE,
   type Rôle,
@@ -47,8 +47,8 @@ class AccèsCompte {
   }
 
   async démarrer({ signal }: { signal?: AbortSignal } = {}): Promise<void> {
+    const signalFinal = anySignal([this.signaleurArrêt.signal, signal]);
     try {
-      const signalFinal = anySignal([this.signaleurArrêt.signal, signal]);
       const bd = await this.orbite
         .open(this.idCompte, { signal: signalFinal })
         .finally(() => signalFinal.clear());
@@ -84,6 +84,7 @@ class AccèsCompte {
     } catch {
       this.estDémarré = {};
     } finally {
+      signalFinal.clear();
       this.événements.emit("démarré", this.estDémarré as { oublier?: Oublier });
     }
   }
@@ -108,25 +109,31 @@ export class AccèsParComptes {
   événements: TypedEmitter<{ misÀJour: () => void }>;
   oublier: Oublier[];
   signaleurArrêt: AbortController;
-  signal: ClearableSignal;
 
   _comptes: Map<string, { rôles: Set<Rôle>; accès: AccèsCompte }>;
   _dispositifs: Map<string, Set<Rôle>>;
 
-  constructor({ orbite, signal }: { orbite: OrbitDB; signal?: AbortSignal }) {
+  constructor({ orbite }: { orbite: OrbitDB }) {
     this.orbite = orbite;
 
     this.queue = new PQueue({ concurrency: 1 });
     this.événements = new TypedEmitter();
     this.oublier = [];
     this.signaleurArrêt = new AbortController();
-    this.signal = anySignal([signal, this.signaleurArrêt.signal]);
 
     this._comptes = new Map();
     this._dispositifs = new Map();
   }
 
-  async autoriser({ id, rôle }: { id: string; rôle: Rôle }) {
+  async autoriser({
+    id,
+    rôle,
+    signal,
+  }: {
+    id: string;
+    rôle: Rôle;
+    signal?: AbortSignal;
+  }) {
     const tâche = async () => {
       if (isValidAddress(id)) {
         let utilisateur = this._comptes.get(id);
@@ -154,11 +161,14 @@ export class AccèsParComptes {
             await accèsCompte.fermer();
           };
           this.oublier.push(oublier);
+          const signalFinal = anySignal([signal, this.signaleurArrêt.signal]);
           try {
-            await accèsCompte.démarrer({ signal: this.signal });
+            await accèsCompte.démarrer({ signal: signalFinal });
           } catch (e) {
             if (!estErreurAvortée(e as Error)) throw e;
             return;
+          } finally {
+            signalFinal.clear();
           }
         }
         utilisateur.rôles.add(rôle);
@@ -248,10 +258,9 @@ export class AccèsParComptes {
   }
 
   async fermer(): Promise<void> {
-    this.signaleurArrêt.abort();
     this.queue.clear();
+    this.signaleurArrêt.abort();
     await this.àJour();
     await Promise.allSettled(this.oublier.map((f) => f()));
-    this.signal.clear();
   }
 }

@@ -98,6 +98,7 @@ describe("Rechercher dans réseau", function () {
 
         const réf: RésultatRecherche<InfoRésultatTexte> = {
           id: idsComptes[0],
+          score: 0,
           résultatObjectif: {
             score: 0,
             type: "résultat",
@@ -140,6 +141,7 @@ describe("Rechercher dans réseau", function () {
 
         const réf: RésultatRecherche<InfoRésultatTexte> = {
           id: idsComptes[0],
+          score: 0,
           résultatObjectif: {
             score: 4 / 9,
             type: "résultat",
@@ -184,6 +186,7 @@ describe("Rechercher dans réseau", function () {
 
         const réf: RésultatRecherche<InfoRésultatTexte> = {
           id: idsComptes[0],
+          score: 0,
           résultatObjectif: {
             score: 0,
             type: "résultat",
@@ -243,6 +246,7 @@ describe("Rechercher dans réseau", function () {
         const réf: RésultatRecherche<InfoRésultatTexte>[] = [
           {
             id: idMotClef,
+            score: 0,
             résultatObjectif: {
               score: 0,
               type: "résultat",
@@ -296,6 +300,7 @@ describe("Rechercher dans réseau", function () {
 
         const réf: RésultatRecherche<InfoRésultatTexte> = {
           id: idMotClef,
+          score: 0,
           résultatObjectif: {
             score: 0.5,
             type: "résultat",
@@ -334,6 +339,7 @@ describe("Rechercher dans réseau", function () {
 
         const réf: RésultatRecherche<InfoRésultatVide> = {
           id: idMotClef,
+          score: 0,
           résultatObjectif: {
             score: 1,
             type: "résultat",
@@ -381,6 +387,7 @@ describe("Rechercher dans réseau", function () {
 
         const réf: RésultatRecherche<InfoRésultatTexte> = {
           id: idVariable,
+          score: 0,
           résultatObjectif: {
             score: 0,
             type: "résultat",
@@ -439,6 +446,7 @@ describe("Rechercher dans réseau", function () {
 
         const réf: RésultatRecherche<InfoRésultatTexte> = {
           id: idVariable,
+          score: 0,
           résultatObjectif: {
             score: 0.5,
             type: "résultat",
@@ -502,6 +510,7 @@ describe("Rechercher dans réseau", function () {
 
         const réf: RésultatRecherche<InfoRésultatTexte> = {
           id: idVariable,
+          score: 0,
           résultatObjectif: {
             score: 0.5,
             type: "résultat",
@@ -543,6 +552,7 @@ describe("Rechercher dans réseau", function () {
 
         const réf: RésultatRecherche<InfoRésultatVide> = {
           id: idVariable,
+          score: 0,
           résultatObjectif: {
             score: 1,
             type: "résultat",
@@ -588,6 +598,7 @@ describe("Rechercher dans réseau", function () {
 
         const réf: RésultatRecherche<InfoRésultatTexte> = {
           id: idBd,
+          score: 0,
           résultatObjectif: {
             score: 0,
             type: "résultat",
@@ -641,6 +652,7 @@ describe("Rechercher dans réseau", function () {
 
         const réf: RésultatRecherche<InfoRésultatTexte> = {
           id: idBd,
+          score: 0,
           résultatObjectif: {
             score: 0,
             type: "résultat",
@@ -698,6 +710,7 @@ describe("Rechercher dans réseau", function () {
 
         const réf: RésultatRecherche<InfoRésultatTexte> = {
           id: idBd,
+          score: 0,
           résultatObjectif: {
             score: 0,
             type: "résultat",
@@ -762,6 +775,7 @@ describe("Rechercher dans réseau", function () {
         const réf: RésultatRecherche<InfoRésultatRecherche<InfoRésultatTexte>> =
           {
             id: idBd,
+            score: 0,
             résultatObjectif: {
               score: 0,
               type: "résultat",
@@ -822,6 +836,7 @@ describe("Rechercher dans réseau", function () {
         const réf: RésultatRecherche<InfoRésultatRecherche<InfoRésultatTexte>> =
           {
             id: idBd,
+            score: 0,
             résultatObjectif: {
               score: 0,
               type: "résultat",
@@ -863,6 +878,7 @@ describe("Rechercher dans réseau", function () {
 
         const réf: RésultatRecherche<InfoRésultatVide> = {
           id: idBd,
+          score: 0,
           résultatObjectif: {
             score: 0,
             type: "résultat",
@@ -908,6 +924,7 @@ describe("Rechercher dans réseau", function () {
 
         const réf: RésultatRecherche<InfoRésultatTexte> = {
           id: idNuée,
+          score: 0,
           résultatObjectif: {
             score: 0,
             type: "résultat",
@@ -961,6 +978,7 @@ describe("Rechercher dans réseau", function () {
 
         const réf: RésultatRecherche<InfoRésultatTexte> = {
           id: idNuée,
+          score: 0,
           résultatObjectif: {
             score: 0,
             type: "résultat",
@@ -1018,6 +1036,7 @@ describe("Rechercher dans réseau", function () {
 
         const réf: RésultatRecherche<InfoRésultatTexte> = {
           id: idNuée,
+          score: 0,
           résultatObjectif: {
             score: 0,
             type: "résultat",
@@ -1081,6 +1100,7 @@ describe("Rechercher dans réseau", function () {
         const réf: RésultatRecherche<InfoRésultatRecherche<InfoRésultatTexte>> =
           {
             id: idNuée,
+            score: 0,
             résultatObjectif: {
               score: 0,
               type: "résultat",
@@ -1144,6 +1164,7 @@ describe("Rechercher dans réseau", function () {
         const réf: RésultatRecherche<InfoRésultatRecherche<InfoRésultatTexte>> =
           {
             id: idNuée,
+            score: 0,
             résultatObjectif: {
               score: 0,
               type: "résultat",
@@ -1187,6 +1208,7 @@ describe("Rechercher dans réseau", function () {
 
         const réf: RésultatRecherche<InfoRésultatVide> = {
           id: idNuée,
+          score: 0,
           résultatObjectif: {
             score: 0,
             type: "résultat",
@@ -1232,6 +1254,7 @@ describe("Rechercher dans réseau", function () {
 
         const réf: RésultatRecherche<InfoRésultatTexte> = {
           id: idProjet,
+          score: 0,
           résultatObjectif: {
             score: 0,
             type: "résultat",
@@ -1285,6 +1308,7 @@ describe("Rechercher dans réseau", function () {
 
         const réf: RésultatRecherche<InfoRésultatTexte> = {
           id: idProjet,
+          score: 0,
           résultatObjectif: {
             score: 0,
             type: "résultat",
@@ -1342,6 +1366,7 @@ describe("Rechercher dans réseau", function () {
 
         const réf: RésultatRecherche<InfoRésultatTexte> = {
           id: idProjet,
+          score: 0,
           résultatObjectif: {
             score: 0,
             type: "résultat",
@@ -1412,6 +1437,7 @@ describe("Rechercher dans réseau", function () {
         const réf: RésultatRecherche<InfoRésultatRecherche<InfoRésultatTexte>> =
           {
             id: idProjet,
+            score: 0,
             résultatObjectif: {
               score: 0,
               type: "résultat",
@@ -1481,6 +1507,7 @@ describe("Rechercher dans réseau", function () {
         const réf: RésultatRecherche<InfoRésultatRecherche<InfoRésultatTexte>> =
           {
             id: idProjet,
+            score: 0,
             résultatObjectif: {
               score: 0,
               type: "résultat",
@@ -1550,6 +1577,7 @@ describe("Rechercher dans réseau", function () {
         const réf: RésultatRecherche<InfoRésultatRecherche<InfoRésultatTexte>> =
           {
             id: idProjet,
+            score: 0,
             résultatObjectif: {
               score: 0,
               type: "résultat",
@@ -1604,6 +1632,7 @@ describe("Rechercher dans réseau", function () {
 
         const réf: RésultatRecherche<InfoRésultatVide> = {
           id: idProjet,
+          score: 0,
           résultatObjectif: {
             score: 0,
             type: "résultat",
@@ -1620,7 +1649,7 @@ describe("Rechercher dans réseau", function () {
   });
 });
 
-describe.skip("Recherche réseau complexe", function () {
+describe("Recherche réseau complexe", function () {
   let fermer: Oublier;
   let constls: Constellation[];
   let constl: Constellation;
@@ -1669,6 +1698,7 @@ describe.skip("Recherche réseau complexe", function () {
     const réf: RésultatRecherche<InfoRésultat>[] = idsMotsClefsOrdonnés.map(
       (idMotClef) => ({
         id: idMotClef,
+        score: 0,
         résultatObjectif: {
           score: 1,
           type: "résultat",
@@ -1691,7 +1721,7 @@ describe.skip("Recherche réseau complexe", function () {
 
     // Ordonner avec le meilleur score en premier
     const résultatsOrdonnés = résultats
-      .toSorted((a, b) => b.résultatObjectif.score - a.résultatObjectif.score)
+      .toSorted((a, b) => b.score - a.score)
       .map((r) => r.id);
 
     expect(résultatsOrdonnés).to.have.ordered.members(idsMotsClefsOrdonnés);

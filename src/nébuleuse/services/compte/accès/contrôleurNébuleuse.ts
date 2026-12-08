@@ -109,6 +109,7 @@ const ContrôleurNébuleuse =
     signal?: AbortSignal;
   }) => {
     orbitdb = mandatOrbite(orbitdb);
+    const signaleurFermeture = new AbortController();
 
     nom = nom || uuidv4();
     stockage ??= await ComposedStorage(
@@ -155,16 +156,21 @@ const ContrôleurNébuleuse =
         },
       )) as KeyValueDatabase;
       adresseBdAccès = bdAccès.address;
-      address = await ManifestContrôleurNébuleuse({
-        stockage,
-        type: nomType,
-        params: { écriture, nom, adresseBdAccès },
-        signal,
-      });
-      address = `/${nomType}/${address}`;
+      try {
+        address = await ManifestContrôleurNébuleuse({
+          stockage,
+          type: nomType,
+          params: { écriture, nom, adresseBdAccès },
+          signal,
+        });
+        address = `/${nomType}/${address}`;
+      } catch (e) {
+        await bdAccès.close();
+        throw e;
+      }
     }
 
-    const accès = new AccèsParComptes({ orbite: orbitdb, signal });
+    const accès = new AccèsParComptes({ orbite: orbitdb });
     const queue = new PQueue({ concurrency: 1 });
 
     const mettreAccèsÀJour = async () => {
@@ -177,7 +183,11 @@ const ContrôleurNébuleuse =
         ...dynamiques,
       ];
 
-      await Promise.all(autorisations.map((x) => accès.autoriser(x)));
+      await Promise.all(
+        autorisations.map(({ id, rôle }) =>
+          accès.autoriser({ id, rôle, signal: signaleurFermeture.signal }),
+        ),
+      );
     };
 
     const oublierBdAccès = appelerLorsque({
@@ -214,7 +224,10 @@ const ContrôleurNébuleuse =
     ): Promise<boolean> => {
       let identitéÉcrivain: Identity;
       try {
-        identitéÉcrivain = await identities.getIdentity(entry.identity, signal);
+        identitéÉcrivain = await identities.getIdentity(
+          entry.identity,
+          signaleurFermeture.signal,
+        );
       } catch (e) {
         if (estErreurAvortée(e as Error)) return false;
         throw e;
@@ -270,6 +283,8 @@ const ContrôleurNébuleuse =
     };
 
     const close = async () => {
+      signaleurFermeture.abort();
+
       await oublierBdAccès();
 
       // Le mandataire s'assure que la base de données d'accès n'est pas fermée si elle est partagée avec d'autres bds.

@@ -166,7 +166,7 @@ export class ServiceÉpingles extends ServiceAppli<
         .then(({ bd, oublier }) => this.bdsOuvertes.set(idBd, { bd, oublier }))
         .catch(() => {
           // Faut pas trop s'en faire si la bd n'est pas accessible.
-          return;
+          this.bdsOuvertes.delete(idBd);
         })
         .finally(() => signal.clear());
     });
