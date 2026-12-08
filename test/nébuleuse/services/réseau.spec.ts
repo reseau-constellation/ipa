@@ -748,6 +748,8 @@ describe("Réseau", function () {
       idsLibp2p = await Promise.all(
         nébuleuses.map((c) => c.compte.obtIdLibp2p()),
       );
+      console.log({idsLibp2p})
+      console.log({idsComptes})
     });
 
     after(async () => {
