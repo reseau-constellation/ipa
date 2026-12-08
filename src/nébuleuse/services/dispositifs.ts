@@ -122,7 +122,7 @@ export class ServiceDispositifs extends ServiceDonnéesAppli<
         compte.suivreDispositifsAutorisés({ idCompte, f: fSuivreRacine }),
       fBranche: async ({ fSuivreBranche, id: idDispositif }) =>
         await this.suivreInfoDispositif({
-          f: infos => fSuivreBranche({...infos||{}, idDispositif}),
+          f: (infos) => fSuivreBranche({ ...(infos || {}), idDispositif }),
           idDispositif,
           idCompte,
         }),

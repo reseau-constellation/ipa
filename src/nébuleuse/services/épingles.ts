@@ -168,14 +168,16 @@ export class ServiceÉpingles extends ServiceAppli<
         })
         .finally(() => signal.clear());
 
-      this.bdsOuvertes.set(idBd, { oublier: async () => {
-        signaleur.abort(); 
-        try {
-          await pOuverture
-        } catch (e) {
-          if (!estErreurAvortée(e as Error)) throw e
-        }
-      } });
+      this.bdsOuvertes.set(idBd, {
+        oublier: async () => {
+          signaleur.abort();
+          try {
+            await pOuverture;
+          } catch (e) {
+            if (!estErreurAvortée(e as Error)) throw e;
+          }
+        },
+      });
     });
 
     const bdsOrbiteÀDésépingler = [...this.bdsOuvertes.keys()].filter(

@@ -440,7 +440,8 @@ export class MotsClefs extends ObjetConstellation<
   }): Promise<Oublier> {
     return await this.suivreObjet({
       idObjet: idMotClef,
-      f: async (motClef) => await f(statutComplet(motClef.statut) ? motClef.statut : undefined),
+      f: async (motClef) =>
+        await f(statutComplet(motClef.statut) ? motClef.statut : undefined),
     });
   }
 

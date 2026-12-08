@@ -727,7 +727,8 @@ export class Variables extends ObjetConstellation<
   }): Promise<Oublier> {
     return await this.suivreObjet({
       idObjet: idVariable,
-      f: async (variable) => await f(statutComplet(variable.statut) ? variable.statut : undefined),
+      f: async (variable) =>
+        await f(statutComplet(variable.statut) ? variable.statut : undefined),
     });
   }
 

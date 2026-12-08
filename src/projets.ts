@@ -950,7 +950,8 @@ export class Projets extends ObjetConstellation<
   }): Promise<Oublier> {
     return await this.suivreObjet({
       idObjet: idProjet,
-      f: (projet) => f(statutComplet(projet.statut) ? projet.statut : undefined),
+      f: (projet) =>
+        f(statutComplet(projet.statut) ? projet.statut : undefined),
     });
   }
 

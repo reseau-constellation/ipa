@@ -1052,7 +1052,8 @@ export class Bds extends ObjetConstellation<
   }): Promise<Oublier> {
     return await this.suivreObjet({
       idObjet: idBd,
-      f: async (bd) => await f(statutComplet(bd.statut) ? bd.statut : undefined),
+      f: async (bd) =>
+        await f(statutComplet(bd.statut) ? bd.statut : undefined),
     });
   }
 

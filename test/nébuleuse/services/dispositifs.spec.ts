@@ -52,7 +52,7 @@ describe("Dispositifs", function () {
         },
       });
       await appli.démarrer();
-      idDispositif = await appli.services.compte.obtIdDispositif()
+      idDispositif = await appli.services.compte.obtIdDispositif();
     });
 
     after(async () => {
