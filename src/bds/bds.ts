@@ -1048,11 +1048,11 @@ export class Bds extends ObjetConstellation<
     f,
   }: {
     idBd: string;
-    f: Suivi<PartielRécursif<StatutDonnées> | undefined>;
+    f: Suivi<StatutDonnées | undefined>;
   }): Promise<Oublier> {
     return await this.suivreObjet({
       idObjet: idBd,
-      f: async (bd) => await f(bd.statut),
+      f: async (bd) => await f(statutComplet(bd.statut) ? bd.statut : undefined),
     });
   }
 

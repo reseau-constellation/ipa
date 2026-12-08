@@ -23,7 +23,7 @@ import {
   type DonnéesBdExportées,
 } from "@constl/interface/bds";
 import { cacheSuivi } from "./nébuleuse/cache.ts";
-import { définis } from "./utils.ts";
+import { définis, statutComplet } from "./utils.ts";
 import { schémaStatutDonnées, schémaTraducsTexte } from "./schémas.ts";
 import { RechercheProjets } from "./recherche/projets.ts";
 import {
@@ -946,11 +946,11 @@ export class Projets extends ObjetConstellation<
     f,
   }: {
     idProjet: string;
-    f: Suivi<PartielRécursif<StatutDonnées> | undefined>;
+    f: Suivi<StatutDonnées | undefined>;
   }): Promise<Oublier> {
     return await this.suivreObjet({
       idObjet: idProjet,
-      f: (projet) => f(projet.statut),
+      f: (projet) => f(statutComplet(projet.statut) ? projet.statut : undefined),
     });
   }
 

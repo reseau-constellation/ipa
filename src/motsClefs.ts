@@ -6,7 +6,7 @@ import {
 import { schémaStatutDonnées, schémaTraducsTexte } from "./schémas.ts";
 import { RechercheMotsClefs } from "./recherche/motsClefs.ts";
 import { ObjetConstellation } from "./objets.ts";
-import { définis } from "./utils.ts";
+import { définis, statutComplet } from "./utils.ts";
 import type { AccesseurService } from "./recherche/types.ts";
 import type { ServicesNécessairesRechercheMotsClefs } from "./recherche/fonctions/motsClefs.ts";
 import type { ServicesNécessairesObjet } from "./objets.ts";
@@ -436,11 +436,11 @@ export class MotsClefs extends ObjetConstellation<
     f,
   }: {
     idMotClef: string;
-    f: Suivi<PartielRécursif<StatutDonnées> | undefined>;
+    f: Suivi<StatutDonnées | undefined>;
   }): Promise<Oublier> {
     return await this.suivreObjet({
       idObjet: idMotClef,
-      f: async (motClef) => await f(motClef.statut),
+      f: async (motClef) => await f(statutComplet(motClef.statut) ? motClef.statut : undefined),
     });
   }
 

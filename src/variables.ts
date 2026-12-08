@@ -7,7 +7,7 @@ import {
 } from "./nébuleuse/services/favoris.ts";
 import { RechercheVariables } from "./recherche/variables.ts";
 import { ObjetConstellation } from "./objets.ts";
-import { définis, enleverPréfixesEtOrbite } from "./utils.ts";
+import { définis, enleverPréfixesEtOrbite, statutComplet } from "./utils.ts";
 import type { ServicesNécessairesRechercheVariables } from "./recherche/fonctions/variables.ts";
 import type { OptionsAppli } from "./nébuleuse/appli/appli.ts";
 import type { ServicesNécessairesObjet } from "./objets.ts";
@@ -723,11 +723,11 @@ export class Variables extends ObjetConstellation<
     f,
   }: {
     idVariable: string;
-    f: Suivi<PartielRécursif<StatutDonnées> | undefined>;
+    f: Suivi<StatutDonnées | undefined>;
   }): Promise<Oublier> {
     return await this.suivreObjet({
       idObjet: idVariable,
-      f: async (variable) => await f(variable.statut),
+      f: async (variable) => await f(statutComplet(variable.statut) ? variable.statut : undefined),
     });
   }
 
