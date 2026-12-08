@@ -78,6 +78,7 @@ import type {
   RequêteRejoindreCompte,
   InvitationRejoindreCompte,
 } from "@constl/interface/réseau";
+import { SUJETS_PUBSUB_DÉCOUVERTE_PAIRS } from "../libp2p/index.ts";
 
 export const estInfosComplètesPair = (
   pair: InfosPair,
@@ -221,7 +222,7 @@ export class ServiceRéseau extends ServiceDonnéesAppli<
       const déjàConnecté = (pair: Peer) => {
         return connexions.some((id) => id.toString() === pair.id.toString());
       };
-      console.log({connexions})
+      console.log("de", monLibp2p, {connexions})
       for (const connu of pairsConnus) {
         if (!déjàConnecté(connu)) {
           console.log("connu de", monLibp2p, connu.id.toString())
@@ -235,6 +236,13 @@ export class ServiceRéseau extends ServiceDonnéesAppli<
     libp2p.addEventListener("peer:discovery", ({detail: { id, multiaddrs}})=>{
       console.log("peer:discovery de", monLibp2p, id.toString, multiaddrs.map(ma=>ma.toString()))
     })
+    libp2p.services.pubsub.addEventListener("subscription-change", ({ detail: { peerId, subscriptions }})=>{
+      console.log("pubsub:subscription-change ", monLibp2p, peerId.toString(), subscriptions)
+    })
+    setInterval(()=>{
+      const souscrits = libp2p.services.pubsub.getSubscribers(SUJETS_PUBSUB_DÉCOUVERTE_PAIRS[0])
+      console.log("souscrits de", monLibp2p, souscrits.map(s=>s.toString()))
+    }, 5000)
     const chronoReconnecteur = setInterval(reconnecter, 3000);
     reconnecter();
 
