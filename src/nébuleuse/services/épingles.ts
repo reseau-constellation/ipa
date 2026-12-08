@@ -155,10 +155,8 @@ export class ServiceÉpingles extends ServiceAppli<
     bdsOrbiteÀÉpingler.forEach(async (idBd) => {
       const signaleur = new AbortController();
       const signal = anySignal([this.signaleurArrêt.signal, signaleur.signal]);
-      this.bdsOuvertes.set(idBd, { oublier: () => signaleur.abort() });
 
-      // À faire: attendre retour de la promesse avant de fermer le service
-      orbite
+      const pOuverture = orbite
         .ouvrirBd({
           id: idBd,
           signal,
@@ -169,6 +167,15 @@ export class ServiceÉpingles extends ServiceAppli<
           this.bdsOuvertes.delete(idBd);
         })
         .finally(() => signal.clear());
+
+      this.bdsOuvertes.set(idBd, { oublier: async () => {
+        signaleur.abort(); 
+        try {
+          await pOuverture
+        } catch (e) {
+          if (!estErreurAvortée(e as Error)) throw e
+        }
+      } });
     });
 
     const bdsOrbiteÀDésépingler = [...this.bdsOuvertes.keys()].filter(
