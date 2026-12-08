@@ -113,7 +113,7 @@ export class ServiceDispositifs extends ServiceDonnéesAppli<
     f,
     idCompte,
   }: {
-    f: Suivi<{ nom?: string; type?: string }[]>;
+    f: Suivi<{ nom?: string; type?: string; idDispositif?: string }[]>;
     idCompte?: string;
   }) {
     const compte = this.service("compte");
@@ -122,7 +122,7 @@ export class ServiceDispositifs extends ServiceDonnéesAppli<
         compte.suivreDispositifsAutorisés({ idCompte, f: fSuivreRacine }),
       fBranche: async ({ fSuivreBranche, id: idDispositif }) =>
         await this.suivreInfoDispositif({
-          f: fSuivreBranche,
+          f: infos => fSuivreBranche({...infos||{}, idDispositif}),
           idDispositif,
           idCompte,
         }),

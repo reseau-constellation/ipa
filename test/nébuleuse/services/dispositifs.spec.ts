@@ -28,6 +28,8 @@ describe("Dispositifs", function () {
     let appli: Appli<
       ServicesNécessairesDispositifs & { dispositifs: ServiceDispositifs }
     >;
+    let idDispositif: string;
+
     let dossier: string;
     let effacer: () => void;
 
@@ -50,6 +52,7 @@ describe("Dispositifs", function () {
         },
       });
       await appli.démarrer();
+      idDispositif = await appli.services.compte.obtIdDispositif()
     });
 
     after(async () => {
@@ -88,6 +91,7 @@ describe("Dispositifs", function () {
       expect(infosDispositifs).to.have.deep.members([
         {
           nom: "Mon ordinateur",
+          idDispositif,
         },
       ]);
     });
@@ -116,6 +120,7 @@ describe("Dispositifs", function () {
         {
           type: "Fairphone",
           nom: "Mon ordinateur",
+          idDispositif,
         },
       ]);
     });
