@@ -183,7 +183,7 @@ settings:
 
 overrides:
   p-queue: ^8.1.1
-  playwright-core: 1.65.0
+  playwright-core: 1.65.2
   '@orbitdb/core': 4.0.3
 
 patchedDependencies:
@@ -6501,8 +6501,8 @@ packages:
   platform@1.3.6:
     resolution: {integrity: sha512-fnWVljUchTro6RiCFvCXBbNhJc2NijN7oIQxbwsyL0buWJPG85v81ehlHI9fXrJsMNgTofEoWIQeClKpgxFLrg==}
 
-  playwright-core@1.65.0:
-    resolution: {integrity: sha512-vNSKgH6YqtN7cdT/L334zo0a+YwkrpicyrHJlWWPIm/Q+Nn2SWInil01oT0mbu96U4GgoRtCYQD9CzJQgju+lA==}
+  playwright-core@1.65.2:
+    resolution: {integrity: sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -15534,7 +15534,7 @@ snapshots:
 
   platform@1.3.6: {}
 
-  playwright-core@1.65.0: {}
+  playwright-core@1.65.2: {}
 
   playwright-test@15.0.1:
     dependencies:
@@ -15557,7 +15557,7 @@ snapshots:
       ora: 9.4.1
       p-timeout: 7.0.2
       path-browserify: 1.0.1
-      playwright-core: 1.65.0
+      playwright-core: 1.65.2
       polka: 0.5.2
       premove: 4.0.0
       process: 0.11.10
@@ -15576,7 +15576,7 @@ snapshots:
 
   playwright@1.65.2:
     dependencies:
-      playwright-core: 1.65.0
+      playwright-core: 1.65.2
 
   please-upgrade-node@3.2.0:
     dependencies:
