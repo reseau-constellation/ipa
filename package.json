@@ -1,5 +1,5 @@
 {
-  "version": "2.0.8",
+  "version": "2.0.9",
   "license": "AGPL-3.0-or-later",
   "name": "@constl/ipa",
   "author": "Julien Jean Malard-Adam",
@@ -14,7 +14,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "nettoyer": "rimraf dist",
+    "nettoyer": "rimraf dist && rimraf tsconfig.build.tsbuildinfo",
     "compiler": "pnpm versioner && pnpm nettoyer && pnpm tsc -p tsconfig.json",
     "compiler:prod": "pnpm versioner && pnpm formatter && pnpm nettoyer && pnpm tsc -p tsconfig.build.json",
     "test:node": "pnpm compiler && pnpm test:node:sans-compiler",
