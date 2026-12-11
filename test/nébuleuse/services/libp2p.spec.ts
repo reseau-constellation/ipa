@@ -7,7 +7,7 @@ import {
   obtenirAdresseRelai,
   obtenir,
 } from "@constl/utils-tests";
-import { isBrowser, isElectronMain, isNode } from "wherearewe";
+import { isBrowser, isNode } from "wherearewe";
 import {
   fromString as uint8ArrayFromString,
   toString as uint8ArrayToString,
