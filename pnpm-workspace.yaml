@@ -21,10 +21,9 @@ minimumReleaseAgeExclude:
 overrides:
   p-queue: "^8.1.1"
   playwright-core: "1.65.2"
-  "@orbitdb/core": "4.0.3"
+  "@orbitdb/core": "4.0.4"
 
 patchedDependencies:
   '@chriscdn/promise-semaphore': patches/@chriscdn__promise-semaphore.patch
   "@libp2p/gossipsub": patches/@libp2p__gossipsub.patch
-#   '@libp2p/gossipsub': patches/@libp2p__gossipsub.patch
   "@orbitdb/core": patches/@orbitdb__core.patch
