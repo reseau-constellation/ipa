@@ -743,7 +743,7 @@ index 1b56421626f15271762182adb78b6cafc0eee341..54d16d37edbddd2da9b16d6ff155b8ff
      }
    }
 diff --git a/src/orbitdb.js b/src/orbitdb.js
-index 4a543983c9bf2d2cacbece5ab297fe9d7fc4d339..d39b881f105aa3e6a5ae0583aefacf5bac79e27a 100644
+index 4a543983c9bf2d2cacbece5ab297fe9d7fc4d339..3ec2c08cc4b335004421fd6381ef06a721f6b825 100644
 --- a/src/orbitdb.js
 +++ b/src/orbitdb.js
 @@ -12,6 +12,7 @@ import pathJoin from './utils/path-join.js'
@@ -858,7 +858,7 @@ index 4a543983c9bf2d2cacbece5ab297fe9d7fc4d339..d39b881f105aa3e6a5ae0583aefacf5b
 +    } catch (e) {
 +      // If any error was thrown, make sure we close both the db and the access controller, if they were initialised
 +      if (db) await db.close()
-+      else if (accessController) await accessController.close()  // Only if we didn't get to create the db, otherwise the db closes its access controller itself
++      else if (accessController?.close) await accessController.close()  // Only if we didn't get to create the db, otherwise the db closes its access controller itself
 +      throw e
 +    }
    }
