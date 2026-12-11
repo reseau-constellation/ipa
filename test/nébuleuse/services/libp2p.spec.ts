@@ -452,7 +452,7 @@ describe("Service Libp2p", function () {
     let dossier: string;
     let effacer: () => void;
 
-    beforeEach(async () => {
+    before(async () => {
       ({ dossier, effacer } = await dossierTempoPropre());
       appli = new Appli<ServicesNécessairesLibp2p & { libp2p: ServiceLibp2p }>({
         services: {
@@ -466,18 +466,37 @@ describe("Service Libp2p", function () {
       await appli.démarrer();
     });
 
-    afterEach(async () => {
+    after(async () => {
       if (appli.estDémarrée) await appli.fermer();
       effacer?.();
     });
 
-    it("suivi", async () => {
+    it("découverte manuelle des adresse d'un pair", async () => {
       const libp2p = appli.services["libp2p"];
 
-      // Ceci est nécessaire sur le navigateur pour que la node puisse découvrir sa propre adresse.
-      if (!(isNode || isElectronMain)) {
-        await (await libp2p.libp2p()).dial(multiaddr(obtenirAdresseRelai()));
-      }
+      const adresseRelai = obtenirAdresseRelai();
+      const idRelai = adresseRelai.split("/").pop();
+      if (!idRelai) throw new Error("Il manque l'adresse du relai.");
+
+      await libp2p.découvrirAdressesPair({
+        idPair: idRelai,
+        adresses: [adresseRelai],
+      });
+    });
+
+    it("signaler un pair manuellement", async () => {
+      // Ce test est nécessaire sur le navigateur pour que la node puisse découvrir sa propre adresse
+      // dans le test suivant.
+      const libp2p = appli.services["libp2p"];
+
+      const idRelai = obtenirAdresseRelai().split("/").pop();
+      if (!idRelai) throw new Error("Il manque l'adresse du relai.");
+
+      await libp2p.signalerPair({ idPair: idRelai });
+    });
+
+    it("suivi de mes adresses", async () => {
+      const libp2p = appli.services["libp2p"];
 
       const idPair = (await libp2p.libp2p()).peerId.toString();
       const adresses = await obtenir<string[]>(({ siPasVide }) =>

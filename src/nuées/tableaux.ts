@@ -435,7 +435,11 @@ export class TableauxNuées extends Tableaux {
         }: {
           fSuivreRacine: (éléments: string[]) => Promise<void>;
         }) =>
-          await this.suivreVariables({ idStructure, idTableau, f: fSuivreRacine }),
+          await this.suivreVariables({
+            idStructure,
+            idTableau,
+            f: fSuivreRacine,
+          }),
         f: async (noms: { idVar: string; noms: TraducsTexte }[]) => {
           info.nomsVariables = Object.fromEntries(
             noms.map((n) => [n.idVar, n.noms]),

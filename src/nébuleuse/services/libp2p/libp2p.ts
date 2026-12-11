@@ -1,3 +1,5 @@
+import { peerIdFromString } from "@libp2p/peer-id";
+import { multiaddr } from "@multiformats/multiaddr";
 import { ServiceAppli } from "../../appli/index.ts";
 import { STATUTS } from "../../appli/consts.ts";
 
@@ -119,6 +121,24 @@ export class ServiceLibp2p<
     // À faire : implémenter avec appelerLorsque()
     libp2p.addEventListener("self:peer:update", fSuivi);
     return async () => libp2p.removeEventListener("self:peer:update", fSuivi);
+  }
+
+  async découvrirAdressesPair({
+    idPair,
+    adresses,
+  }: {
+    idPair: string;
+    adresses: string[];
+  }): Promise<void> {
+    const libp2p = await this.libp2p();
+    libp2p.peerStore.merge(peerIdFromString(idPair), {
+      multiaddrs: adresses.map((a) => multiaddr(a)),
+    });
+  }
+
+  async signalerPair({ idPair }: { idPair: string }): Promise<void> {
+    const libp2p = await this.libp2p();
+    await libp2p.dial(peerIdFromString(idPair));
   }
 
   async fermer(): Promise<void> {
