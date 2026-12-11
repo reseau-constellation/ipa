@@ -189,10 +189,12 @@ describe("Mandataire OrbitDB", function () {
 
   it("réouvrir bd", async () => {
     const idBd = (
-      await orbites[0].open("bd test" + uuidv4(), { type: "keyvalue",
+      await orbites[0].open("bd test" + uuidv4(), {
+        type: "keyvalue",
         AccessController: IPFSAccessController({
           write: [orbites[0].identity.id, orbites[1].identity.id],
-        })})
+        }),
+      })
     ).address;
 
     const mandat = mandatOrbite(orbites[1]);
