@@ -200,7 +200,7 @@ importers:
         version: 4.0.2(patch_hash=56485bc386c17e3fae3c8aaf1873f0bc0a508314079e3eb955fe37f8747068d8)
       '@constl/bohr-db':
         specifier: ^2.3.1
-        version: 2.3.1(supports-color@10.2.2)
+        version: 2.3.2(supports-color@10.2.2)
       '@constl/interface':
         specifier: 1.1.2
         version: 1.1.2
@@ -1082,8 +1082,8 @@ packages:
     resolution: {integrity: sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ==}
     engines: {node: '>=0.1.90'}
 
-  '@constl/bohr-db@2.3.1':
-    resolution: {integrity: sha512-fY01DbdMtdmvq3c9+PWDAD6I0eH8/dmBRAzbC32ZzLofxlNHLtkEWhVhpe7OUCW8WSy4llK5kskSR8pE7ZPfOQ==}
+  '@constl/bohr-db@2.3.2':
+    resolution: {integrity: sha512-6fFsNb6WS4UN6ppmay+TCD7y2VTPwJtRHcKezhl0RSo5vUSc8PHgCk6pcEi9K0LXiQPVoL49ucPJ6WUr/19O5w==}
 
   '@constl/interface@1.1.2':
     resolution: {integrity: sha512-XE/leQ9kJrR12shryt88L3mDQP4rpm2MSUPhwP0loVqYIhV/wIilpjMwF/1cSM1A5e6C1lZYzb1VK8zeJyWcKQ==}
@@ -8537,7 +8537,7 @@ snapshots:
 
   '@colors/colors@1.5.0': {}
 
-  '@constl/bohr-db@2.3.1(supports-color@10.2.2)':
+  '@constl/bohr-db@2.3.2(supports-color@10.2.2)':
     dependencies:
       '@orbitdb/core': 4.0.3(patch_hash=24929c7deed749f34b6dfdcd87c2d26dd70ecd20dc6c6f9154e7c87916cdf2a6)
       '@orbitdb/core-types': 2.0.0(supports-color@10.2.2)
