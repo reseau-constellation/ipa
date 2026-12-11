@@ -146,6 +146,8 @@ export class ServiceRéseau extends ServiceDonnéesAppli<
 
   bloquésPrivé: Set<string>;
 
+  invitations: Map<string, { annuler: Oublier }>;
+
   résolutionsConfiance: Map<string, RésolveurConfianceRéseau>;
 
   constructor({
@@ -174,6 +176,7 @@ export class ServiceRéseau extends ServiceDonnéesAppli<
     this.événements = new TypedEmitter();
     this.résolutionsConfiance = new Map();
 
+    this.invitations = new Map();
     this.flux = { intrants: new Map(), sortants: new Map() };
 
     this.signaleurArrêt = new AbortController();
@@ -402,6 +405,9 @@ export class ServiceRéseau extends ServiceDonnéesAppli<
     this.statut = STATUTS.FERMETURE_EN_COURS;
 
     this.bloquésPrivé.clear();
+    await Promise.allSettled(
+      [...this.invitations.values()].map(({ annuler }) => annuler()),
+    );
 
     this.signaleurArrêt.abort();
 
@@ -1863,16 +1869,29 @@ export class ServiceRéseau extends ServiceDonnéesAppli<
         if (empreinteCode === empreinteRéférence) {
           await compte.ajouterDispositif({ idDispositif });
           oublierMessages();
+          this.invitations.delete(invitation.codeSecret);
         }
       },
     });
+    this.invitations.set(invitation.codeSecret, { annuler: oublierMessages });
+
     return invitation;
+  }
+
+  async annulerInvitationRejoindreCompte({
+    codeSecret,
+  }: {
+    codeSecret: string;
+  }): Promise<void> {
+    this.invitations.get(codeSecret)?.annuler();
   }
 
   async rejoindreCompteParInvitation({
     invitation,
+    signal,
   }: {
     invitation: InvitationRejoindreCompte;
+    signal?: AbortSignal;
   }): Promise<void> {
     const compte = this.service("compte");
     const idDispositif = await compte.obtIdDispositif();
@@ -1889,7 +1908,7 @@ export class ServiceRéseau extends ServiceDonnéesAppli<
     };
     await this.envoyerMessageAuPair({ idPair, message });
 
-    await compte.rejoindreCompte({ idCompte });
+    await compte.rejoindreCompte({ idCompte, signal });
     await this.annoncerIdCompte();
   }
 }

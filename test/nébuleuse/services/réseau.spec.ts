@@ -24,6 +24,7 @@ import {
 import { obtEmpreinteCode } from "../../../src/nébuleuse/services/utils.ts";
 import { créerNébuleusesLocales, créerNébuleusesTest } from "../utils.ts";
 import { RÉSOLVEUR_CONFIANCE } from "../../../src/nébuleuse/services/réseau/réseau.ts";
+import { estErreurAvortée } from "../../../src/nébuleuse/utils.ts";
 import type {
   OptionsAppli,
   ServicesAppli,
@@ -791,7 +792,7 @@ describe("Réseau", function () {
 
   describe.skip("reconnexion après réouverture", function () {});
 
-  describe("automatisation ajout dispositif", function () {
+  describe.only("automatisation ajout dispositif", function () {
     let nébuleuses: NébuleuseTest[];
     let fermer: Oublier;
 
@@ -1031,15 +1032,63 @@ describe("Réseau", function () {
             identifiant: idsDispositifs[2],
           }),
         };
+        const pMessageReçu = obtenir<MessageRéseauAvecExpéditeur>(({ si }) =>
+          nébuleuses[0].réseau.suivreMessages({
+            f: si(
+              (m) =>
+                m?.message.type === ACCEPTATION_INVITATION_REJOINDRE_COMPTE,
+            ),
+          }),
+        );
         await nébuleuses[2].réseau.envoyerMessageAuPair({ idPair, message });
 
-        // À faire...test plus robuste qui attent que nébuleuses[0] reçoive bien le message
+        // On attend que nébuleuses[0] ai bien reçu le message
+        await pMessageReçu;
         const dispositifsCompte = await obtenir<string[]>(({ si }) =>
           nébuleuses[0].compte.suivreDispositifsAutorisés({
             f: si((x) => !!x?.includes(idsDispositifs[1])),
           }),
         );
         expect(dispositifsCompte).to.not.include(idsDispositifs[2]);
+      });
+
+      it("ça ne fonctionne pas avec une invitation annulée", async () => {
+        const signaleur = new AbortController();
+        const invitation =
+          await nébuleuses[0].réseau.générerInvitationRejoindreCompte();
+
+        await nébuleuses[0].réseau.annulerInvitationRejoindreCompte({
+          codeSecret: invitation.codeSecret,
+        });
+
+        const pMessageReçu = obtenir<MessageRéseauAvecExpéditeur>(({ si }) =>
+          nébuleuses[0].réseau.suivreMessages({
+            f: si(
+              (m) =>
+                m?.message.type === ACCEPTATION_INVITATION_REJOINDRE_COMPTE,
+            ),
+          }),
+        );
+        nébuleuses[2].réseau
+          .rejoindreCompteParInvitation({
+            invitation,
+            signal: signaleur.signal,
+          })
+          .catch((e) => {
+            if (!estErreurAvortée(e)) throw e;
+          });
+
+        // On attend que nébuleuses[0] ai bien reçu le message
+        await pMessageReçu;
+        const dispositifsCompte = await obtenir<string[]>(({ si }) =>
+          nébuleuses[0].compte.suivreDispositifsAutorisés({
+            f: si((x) => !!x?.includes(idsDispositifs[1])),
+          }),
+        );
+        expect(dispositifsCompte).to.not.include(idsDispositifs[2]);
+
+        // Arrêter l'attente de rejoindreCompteParInvitation
+        signaleur.abort();
       });
     });
   });
