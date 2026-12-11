@@ -792,7 +792,7 @@ describe("Réseau", function () {
 
   describe.skip("reconnexion après réouverture", function () {});
 
-  describe.only("automatisation ajout dispositif", function () {
+  describe("automatisation ajout dispositif", function () {
     let nébuleuses: NébuleuseTest[];
     let fermer: Oublier;
 
