@@ -189,7 +189,7 @@ overrides:
 patchedDependencies:
   '@chriscdn/promise-semaphore': 56485bc386c17e3fae3c8aaf1873f0bc0a508314079e3eb955fe37f8747068d8
   '@libp2p/gossipsub': 65f0154588808a902ae2af06983ba6f53b35644b09dc0edfc1cabd14371a78be
-  '@orbitdb/core': 6f086e998f30410c8e3408a3819705f90c5fa066acfc1c17862d6d5b4b347043
+  '@orbitdb/core': 2ae818559660a603e7ad421fa6cbea30c805a5b1e78d1e329fee318a4318919d
 
 importers:
 
@@ -329,7 +329,7 @@ importers:
         version: 2.5.0
       '@orbitdb/core':
         specifier: 4.0.4
-        version: 4.0.4(patch_hash=6f086e998f30410c8e3408a3819705f90c5fa066acfc1c17862d6d5b4b347043)
+        version: 4.0.4(patch_hash=2ae818559660a603e7ad421fa6cbea30c805a5b1e78d1e329fee318a4318919d)
       '@orbitdb/feed-db':
         specifier: ^2.0.1
         version: 2.0.1(supports-color@10.2.2)
@@ -8535,7 +8535,7 @@ snapshots:
 
   '@constl/bohr-db@2.3.2(supports-color@10.2.2)':
     dependencies:
-      '@orbitdb/core': 4.0.4(patch_hash=6f086e998f30410c8e3408a3819705f90c5fa066acfc1c17862d6d5b4b347043)
+      '@orbitdb/core': 4.0.4(patch_hash=2ae818559660a603e7ad421fa6cbea30c805a5b1e78d1e329fee318a4318919d)
       '@orbitdb/core-types': 2.0.0(supports-color@10.2.2)
       '@orbitdb/feed-db': 2.0.1(supports-color@10.2.2)
       '@orbitdb/nested-db': 2.2.0(supports-color@10.2.2)
@@ -8599,7 +8599,7 @@ snapshots:
       '@libp2p/yamux': 8.0.11
       '@multiformats/multiaddr': 13.0.3
       '@multiformats/multiaddr-matcher': 3.0.2
-      '@orbitdb/core': 4.0.4(patch_hash=6f086e998f30410c8e3408a3819705f90c5fa066acfc1c17862d6d5b4b347043)
+      '@orbitdb/core': 4.0.4(patch_hash=2ae818559660a603e7ad421fa6cbea30c805a5b1e78d1e329fee318a4318919d)
       blockstore-core: 7.0.1
       blockstore-fs: 4.0.1
       blockstore-idb: 4.0.1
@@ -10107,7 +10107,7 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@orbitdb/core@4.0.4(patch_hash=6f086e998f30410c8e3408a3819705f90c5fa066acfc1c17862d6d5b4b347043)':
+  '@orbitdb/core@4.0.4(patch_hash=2ae818559660a603e7ad421fa6cbea30c805a5b1e78d1e329fee318a4318919d)':
     dependencies:
       '@ipld/dag-cbor': 10.0.2
       '@libp2p/crypto': 5.2.1
@@ -10122,7 +10122,7 @@ snapshots:
   '@orbitdb/feed-db@2.0.1(supports-color@10.2.2)':
     dependencies:
       '@helia/libp2p': 2.2.0(supports-color@10.2.2)
-      '@orbitdb/core': 4.0.4(patch_hash=6f086e998f30410c8e3408a3819705f90c5fa066acfc1c17862d6d5b4b347043)
+      '@orbitdb/core': 4.0.4(patch_hash=2ae818559660a603e7ad421fa6cbea30c805a5b1e78d1e329fee318a4318919d)
       helia: 7.2.0(supports-color@10.2.2)
       tiny-typed-emitter: 2.1.0
     transitivePeerDependencies:
@@ -10134,7 +10134,7 @@ snapshots:
   '@orbitdb/nested-db@2.2.0(supports-color@10.2.2)':
     dependencies:
       '@helia/libp2p': 2.2.0(supports-color@10.2.2)
-      '@orbitdb/core': 4.0.4(patch_hash=6f086e998f30410c8e3408a3819705f90c5fa066acfc1c17862d6d5b4b347043)
+      '@orbitdb/core': 4.0.4(patch_hash=2ae818559660a603e7ad421fa6cbea30c805a5b1e78d1e329fee318a4318919d)
       helia: 7.2.0(supports-color@10.2.2)
       it-all: 3.0.11
       tiny-typed-emitter: 2.1.0
@@ -10147,7 +10147,7 @@ snapshots:
 
   '@orbitdb/ordered-keyvalue-db@2.0.1(supports-color@10.2.2)':
     dependencies:
-      '@orbitdb/core': 4.0.4(patch_hash=6f086e998f30410c8e3408a3819705f90c5fa066acfc1c17862d6d5b4b347043)
+      '@orbitdb/core': 4.0.4(patch_hash=2ae818559660a603e7ad421fa6cbea30c805a5b1e78d1e329fee318a4318919d)
       helia: 7.2.0(supports-color@10.2.2)
       it-all: 3.0.11
       tiny-typed-emitter: 2.1.0
@@ -10159,7 +10159,7 @@ snapshots:
 
   '@orbitdb/set-db@2.2.2(supports-color@10.2.2)':
     dependencies:
-      '@orbitdb/core': 4.0.4(patch_hash=6f086e998f30410c8e3408a3819705f90c5fa066acfc1c17862d6d5b4b347043)
+      '@orbitdb/core': 4.0.4(patch_hash=2ae818559660a603e7ad421fa6cbea30c805a5b1e78d1e329fee318a4318919d)
       helia: 7.2.0(supports-color@10.2.2)
       tiny-typed-emitter: 2.1.0
     transitivePeerDependencies:
