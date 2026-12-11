@@ -11,6 +11,7 @@ import { peerIdFromString } from "@libp2p/peer-id";
 import { lpStream, type LengthPrefixedStream } from "@libp2p/utils";
 import { peerSet } from "@libp2p/peer-collections";
 import { MODÉRATRICE } from "@constl/interface/accès";
+import { isBrowser, isElectronRenderer } from "wherearewe";
 import {
   ajouterPréfixes,
   enleverPréfixes,
@@ -51,7 +52,7 @@ import type {
   MessageRéseauAvecExpéditeur,
 } from "./messages.ts";
 import type { ServicesNécessairesDonnées } from "../services.ts";
-import type { Libp2pEvents, Peer, Stream } from "@libp2p/interface";
+import type { Libp2pEvents, Stream } from "@libp2p/interface";
 import type { JSONSchemaType } from "ajv";
 import type { OptionsAppli, ServicesAppli } from "../../appli/appli.ts";
 
@@ -78,7 +79,6 @@ import type {
   RequêteRejoindreCompte,
   InvitationRejoindreCompte,
 } from "@constl/interface/réseau";
-import { isBrowser, isElectronRenderer } from "wherearewe";
 
 export const estInfosComplètesPair = (
   pair: InfosPair,
