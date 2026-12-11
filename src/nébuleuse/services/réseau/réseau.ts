@@ -78,6 +78,7 @@ import type {
   RequêteRejoindreCompte,
   InvitationRejoindreCompte,
 } from "@constl/interface/réseau";
+import { isBrowser, isElectronRenderer } from "wherearewe";
 
 export const estInfosComplètesPair = (
   pair: InfosPair,
@@ -211,29 +212,7 @@ export class ServiceRéseau extends ServiceDonnéesAppli<
 
     const signal = this.signaleurArrêt.signal;
 
-    // À faire : créer un gestionnaire de pairs plus idiomatique et efficace
-    const reconnecter = async () => {
-      const pairsConnus = (await libp2p.peerStore.all()).filter((p) =>
-        p.addresses.some((a) =>
-          a.multiaddr.getComponents().find(({ name }) => name === "p2p"),
-        ),
-      );
-
-      const connexions = libp2p.getPeers().map((p) => p.toString());
-      const déjàConnecté = (pair: Peer) => {
-        return connexions.some((id) => id.toString() === pair.id.toString());
-      };
-      for (const connu of pairsConnus) {
-        if (!déjàConnecté(connu)) {
-          // À faire : gérer async
-          libp2p
-            .dial(connu.id, { signal: this.signaleurArrêt.signal })
-            .catch(faisRien);
-        }
-      }
-    };
-    const chronoReconnecteur = setInterval(reconnecter, 3000);
-    reconnecter();
+    const oublierReconnecteur = await this.lancerReconnecteur();
 
     const traiterIdentitéCompte = async ({
       message,
@@ -391,13 +370,70 @@ export class ServiceRéseau extends ServiceDonnéesAppli<
       });
 
     const oublier = async () => {
-      clearInterval(chronoReconnecteur);
+      oublierReconnecteur();
       if (idTopologie) libp2p.unregister(idTopologie);
       await libp2p.unhandle([PROTOCOLE_NÉBULEUSE]);
     };
     this.estDémarré = { oublier };
 
     return await super.démarrer();
+  }
+
+  async lancerReconnecteur(): Promise<Oublier> {
+    const libp2p = await this.service("libp2p").libp2p();
+
+    const infos: { pairs: InfosPair[] } = { pairs: [] };
+
+    const oublierInfosPairs = await this.suivreInfosPairs({
+      f: (x) => {
+        infos.pairs = x;
+      },
+    });
+
+    const MAX_PAIRS = isBrowser || isElectronRenderer ? 30 : 100;
+
+    // À faire : créer un gestionnaire de pairs plus idiomatique et efficace
+    const reconnecter = async () => {
+      const connexions = libp2p.getPeers().map((p) => p.toString());
+      if (connexions.length >= MAX_PAIRS) return;
+      const nConnexionsManquantes = MAX_PAIRS - connexions.length;
+
+      const déjàConnecté = (pair: string) => {
+        return connexions.some((id) => id.toString() === pair);
+      };
+
+      const pairsPotentielsAvecCompte = infos.pairs.filter(
+        (p) => !déjàConnecté(p.idPair),
+      );
+      const àEssayer = pairsPotentielsAvecCompte
+        .slice(0, nConnexionsManquantes)
+        .map((p) => p.idPair);
+
+      const pairsPotentielsSansCompte = (await libp2p.peerStore.all()).filter(
+        (p) => !déjàConnecté(p.id.toString()),
+      );
+      if (nConnexionsManquantes > pairsPotentielsAvecCompte.length) {
+        àEssayer.push(
+          ...pairsPotentielsSansCompte
+            .slice(0, nConnexionsManquantes - pairsPotentielsAvecCompte.length)
+            .map((p) => p.id.toString()),
+        );
+      }
+
+      for (const pair of àEssayer) {
+        // À faire : gérer async
+        libp2p
+          .dial(peerIdFromString(pair), { signal: this.signaleurArrêt.signal })
+          .catch(faisRien);
+      }
+    };
+    const chronoReconnecteur = setInterval(reconnecter, 3000);
+    reconnecter();
+
+    return async () => {
+      clearInterval(chronoReconnecteur);
+      await oublierInfosPairs();
+    };
   }
 
   async fermer(): Promise<void> {
