@@ -2562,6 +2562,7 @@ export class Nuées extends ObjetConstellation<
     héritage,
     filtresBds,
     filtresDonnées,
+    idsTableaux,
     patience,
     dossier = "",
     inclureDocuments = true,
@@ -2574,6 +2575,7 @@ export class Nuées extends ObjetConstellation<
     héritage?: Héritage;
     filtresBds?: FiltresBds;
     filtresDonnées?: FiltresDonnées;
+    idsTableaux?: string[];
     patience?: number;
     dossier?: string;
     inclureDocuments?: boolean;
@@ -2586,6 +2588,7 @@ export class Nuées extends ObjetConstellation<
       héritage,
       filtresBds,
       filtresDonnées,
+      idsTableaux,
       patience,
     });
 
