@@ -186,5 +186,5 @@
     "uuid": "^14.0.3",
     "wherearewe": "^2.0.1"
   },
-  "packageManager": "pnpm@12.26.0"
+  "packageManager": "pnpm@12.29.0"
 }
