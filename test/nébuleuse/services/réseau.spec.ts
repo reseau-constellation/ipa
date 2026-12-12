@@ -646,7 +646,7 @@ describe("Réseau", function () {
       const comptes = await recherche.si(
         (comptes) =>
           (comptes?.find((c) => c.idCompte === idsComptes[2])?.confiance ??
-            NaN) <= 0,
+            NaN) < 0,
       );
 
       expect(
