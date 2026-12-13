@@ -56,6 +56,11 @@ import type {
 } from "../nébuleuse/appli/appli.ts";
 import type { OptionsServiceHélia } from "./services/hélia.ts";
 import type { PartielRécursif } from "@constl/interface";
+import { BrowserLevel } from 'browser-level';
+import JSZip from "jszip";
+import { zip } from 'zip-a-folder';
+import { fileSave } from "browser-fs-access";
+import { join } from "path";
 
 export type StructureNébuleuse = {
   dispositifs: StructureDispositifs;
@@ -195,7 +200,37 @@ export class Nébuleuse<
     this.favoris = this.services["favoris"];
   }
 
-  // Effacer compte local
+  // Gestion compte local
+
+  async exporter({fichier}: {fichier?: string}): Promise<void> {
+    if (typeof window !== "undefined" && window?.indexedDB) {
+      const fichierZip = new JSZip();
+
+      const bdsIndexées = await window.indexedDB.databases()
+      for (const { name } of bdsIndexées) {
+        if (!name) continue
+        const données:{ [clef: string]: string } = {};
+        const db = new BrowserLevel(name, { valueEncoding: 'json' })
+        for (const [key, value] of await db.iterator().all()) {
+          données[key] = value
+        }
+        fichierZip.file(name, JSON.stringify(données))
+      }
+      const contenu = await fichierZip.generateAsync({ type: "blob" });
+
+      await fileSave(contenu, { fileName: fichier || `${this.options.nomAppli}.zip` });
+    }
+    else {
+      const dossier = await this.services.dossier.dossier()
+      
+      if (!fichier) {
+        const {getDownloadsFolder} = await import('platform-folders');
+        const { nomAppli } = this.options
+        fichier = join(getDownloadsFolder(), `${nomAppli}.zip`)
+      }
+      await zip(dossier, fichier);
+    }
+  }
 
   async effacer(): Promise<void> {
     const dossier = await this.services["dossier"].dossier();

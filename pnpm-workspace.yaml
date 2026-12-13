@@ -7,7 +7,7 @@ allowBuilds:
   node-datachannel: true
   unrs-resolver: true
   bun: true
-
+  platform-folders: true
 packages: []
 
 minimumReleaseAgeExclude:
