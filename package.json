@@ -50,6 +50,7 @@
     "@types/sinon": "^22.0.2",
     "@typescript-eslint/eslint-plugin": "^8.75.0",
     "@typescript-eslint/parser": "^8.75.0",
+    "@typescript/typescript6": "^6.0.2",
     "aegir": "^48.2.0",
     "axios-mock-adapter": "^2.1.0",
     "bmp-js": "^0.1.0",
@@ -84,7 +85,8 @@
     "rimraf": "^6.1.4",
     "sinon": "^22.1.0",
     "source-map-support": "^0.5.21",
-    "typescript": "^6.0.3",
+    "typescript": "catalog:",
+    "typescript-7": "catalog:",
     "typescript-eslint": "^8.75.0",
     "uint8arraylist": "^3.0.2"
   },
