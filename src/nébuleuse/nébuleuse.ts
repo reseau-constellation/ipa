@@ -56,7 +56,7 @@ import type {
 } from "../nébuleuse/appli/appli.ts";
 import type { OptionsServiceHélia } from "./services/hélia.ts";
 import type { PartielRécursif } from "@constl/interface";
-import { BrowserLevel } from 'browser-level';
+import { BrowserLevel } from "browser-level";
 import JSZip from "jszip";
 import { fileSave } from "browser-fs-access";
 import { join } from "path";
@@ -201,33 +201,34 @@ export class Nébuleuse<
 
   // Gestion compte local
 
-  async exporter({fichier}: {fichier?: string}): Promise<void> {
+  async exporter({ fichier }: { fichier?: string }): Promise<void> {
     if (typeof window !== "undefined" && window?.indexedDB) {
       const fichierZip = new JSZip();
 
-      const bdsIndexées = await window.indexedDB.databases()
+      const bdsIndexées = await window.indexedDB.databases();
       for (const { name } of bdsIndexées) {
-        if (!name) continue
-        const données:{ [clef: string]: string } = {};
-        const db = new BrowserLevel(name, { valueEncoding: 'json' })
+        if (!name) continue;
+        const données: { [clef: string]: string } = {};
+        const db = new BrowserLevel(name, { valueEncoding: "json" });
         for (const [key, value] of await db.iterator().all()) {
-          données[key] = value
+          données[key] = value;
         }
-        fichierZip.file(name, JSON.stringify(données))
+        fichierZip.file(name, JSON.stringify(données));
       }
       const contenu = await fichierZip.generateAsync({ type: "blob" });
 
-      await fileSave(contenu, { fileName: fichier || `${this.options.nomAppli}.zip` });
-    }
-    else {
-      const { zip } = await import('zip-a-folder');
+      await fileSave(contenu, {
+        fileName: fichier || `${this.options.nomAppli}.zip`,
+      });
+    } else {
+      const { zip } = await import("zip-a-folder");
 
-      const dossier = await this.services.dossier.dossier()
-      
+      const dossier = await this.services.dossier.dossier();
+
       if (!fichier) {
-        const {getDownloadsFolder} = await import('platform-folders');
-        const { nomAppli } = this.options
-        fichier = join(getDownloadsFolder(), `${nomAppli}.zip`)
+        const { getDownloadsFolder } = await import("platform-folders");
+        const { nomAppli } = this.options;
+        fichier = join(getDownloadsFolder(), `${nomAppli}.zip`);
       }
       await zip(dossier, fichier);
     }
