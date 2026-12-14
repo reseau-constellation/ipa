@@ -1,5 +1,9 @@
+import { join } from "path";
 import { merge } from "ts-deepmerge";
 import { isBrowser, isElectronRenderer } from "wherearewe";
+import { BrowserLevel } from "browser-level";
+import JSZip from "jszip";
+import { fileSave } from "browser-fs-access";
 import { Appli } from "./appli/appli.ts";
 import { serviceJournal } from "./services/journal.ts";
 import { serviceDossier } from "./services/dossier.ts";
@@ -56,10 +60,6 @@ import type {
 } from "../nébuleuse/appli/appli.ts";
 import type { OptionsServiceHélia } from "./services/hélia.ts";
 import type { PartielRécursif } from "@constl/interface";
-import { BrowserLevel } from "browser-level";
-import JSZip from "jszip";
-import { fileSave } from "browser-fs-access";
-import { join } from "path";
 
 export type StructureNébuleuse = {
   dispositifs: StructureDispositifs;

@@ -142,7 +142,9 @@ describe("Nébuleuse", function () {
     });
 
     it("démarrage", async () => {
-      ({ nébuleuses, fermer } = await créerNébuleusesTest({ n: 1 }));
+      ({ nébuleuses, fermer } = await créerNébuleusesTest<
+        Record<string, never>
+      >({ n: 1 }));
       nébuleuse = nébuleuses[0];
 
       await nébuleuse.démarrer();
@@ -238,7 +240,7 @@ describe("Nébuleuse", function () {
     let fermer: () => void;
 
     before(async () => {
-      ({ nébuleuses, fermer } = await créerNébuleusesTest({
+      ({ nébuleuses, fermer } = await créerNébuleusesTest<StructureDonnées>({
         n: 1,
         services: {
           générique: ({ options, services }) =>
@@ -299,13 +301,13 @@ describe("Nébuleuse", function () {
     });
 
     it("erreur pour la deuxième instance", async () => {
-      nébuleuse = new NébuleuseTest({
+      nébuleuse = new NébuleuseTest<Record<string, never>>({
         services: {},
         options: { services: { dossier: { dossier } } },
       });
       await nébuleuse.démarrer();
 
-      nébuleuse2 = new NébuleuseTest({
+      nébuleuse2 = new NébuleuseTest<Record<string, never>>({
         services: {},
         options: { services: { dossier: { dossier } } },
       });
@@ -318,7 +320,7 @@ describe("Nébuleuse", function () {
     });
 
     it("message verrou", async () => {
-      nébuleuse = new NébuleuseTest({
+      nébuleuse = new NébuleuseTest<Record<string, never>>({
         services: {},
         options: { services: { dossier: { dossier } } },
       });
@@ -327,7 +329,7 @@ describe("Nébuleuse", function () {
       const message = "Un message du processus initial.";
       await nébuleuse.services["dossier"].spécifierMessageVerrou({ message });
 
-      nébuleuse2 = new NébuleuseTest({
+      nébuleuse2 = new NébuleuseTest<Record<string, never>>({
         services: {},
         options: { services: { dossier: { dossier } } },
       });
@@ -338,7 +340,7 @@ describe("Nébuleuse", function () {
     });
 
     it("réouverture après fermeture", async () => {
-      nébuleuse = new NébuleuseTest({
+      nébuleuse = new NébuleuseTest<Record<string, never>>({
         services: {},
         options: { services: { dossier: { dossier } } },
       });
@@ -347,7 +349,7 @@ describe("Nébuleuse", function () {
       const idCompte = await nébuleuse.compte.obtIdCompte();
       await nébuleuse.fermer();
 
-      nébuleuse = new NébuleuseTest({
+      nébuleuse = new NébuleuseTest<Record<string, never>>({
         services: {},
         options: { services: { dossier: { dossier } } },
       });
@@ -368,7 +370,7 @@ describe("Nébuleuse", function () {
       }
 
       // On peut démarrer malgré tout
-      nébuleuse = new NébuleuseTest({
+      nébuleuse = new NébuleuseTest<Record<string, never>>({
         services: {},
         options: { services: { dossier: { dossier } } },
       });
@@ -388,7 +390,7 @@ describe("Nébuleuse", function () {
 
     before(async () => {
       ({ dossier, effacer } = await dossierTempoPropre());
-      nébuleuse = new NébuleuseTest({
+      nébuleuse = new NébuleuseTest<Record<string, never>>({
         services: {},
         options: { services: { dossier: { dossier } } },
       });
@@ -415,7 +417,7 @@ describe("Nébuleuse", function () {
 
     before(async () => {
       ({ dossier, effacer } = await dossierTempoPropre());
-      nébuleuse = new NébuleuseTest({
+      nébuleuse = new NébuleuseTest<Record<string, never>>({
         services: {},
         options: { services: { dossier: { dossier } } },
       });
@@ -436,7 +438,7 @@ describe("Nébuleuse", function () {
       await nébuleuse.effacer();
 
       // On rouvre une nouvelle nébuleuse avec le même dossier
-      nébuleuse = new NébuleuseTest({
+      nébuleuse = new NébuleuseTest<Record<string, never>>({
         services: {},
         options: { services: { dossier: { dossier } } },
       });

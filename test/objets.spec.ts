@@ -8,11 +8,11 @@ import { ObjetConstellation, schémaServiceObjet } from "../src/objets.ts";
 import { CONFIANCE_DE_COAUTEUR } from "../src/nébuleuse/services/consts.ts";
 import { RÉSOLVEUR_CONFIANCE } from "../src/nébuleuse/services/réseau/réseau.ts";
 import { créerNébuleusesTest } from "./nébuleuse/utils.ts";
+import type { NébuleuseTest } from "./nébuleuse/utils.ts";
 import type {
   ServicesNécessairesObjet,
   StructureServiceObjet,
 } from "../src/objets.ts";
-import type { Nébuleuse } from "../src/nébuleuse/index.ts";
 import type { JSONSchemaType } from "ajv";
 import type { TypedNested } from "@constl/bohr-db";
 import type { Oublier, PartielRécursif } from "@constl/interface";
@@ -22,11 +22,11 @@ import type { RelationImmédiate } from "@constl/interface/réseau";
 
 describe("Objets", function () {
   let fermer: () => Promise<void>;
-  let nébuleuses: Nébuleuse<
+  let nébuleuses: NébuleuseTest<
     { objetTest: StructureServiceObjet },
     { objetTest: ServiceObjetTest }
   >[];
-  let nébuleuse: Nébuleuse<
+  let nébuleuse: NébuleuseTest<
     { objetTest: StructureServiceObjet },
     { objetTest: ServiceObjetTest }
   >;
@@ -98,6 +98,7 @@ describe("Objets", function () {
   }
 
   before("préparer constls", async () => {
+    // @ts-expect-error  À voir...
     ({ fermer, nébuleuses } = await créerNébuleusesTest<
       { objetTest: StructureServiceObjet },
       { objetTest: ServiceObjetTest }

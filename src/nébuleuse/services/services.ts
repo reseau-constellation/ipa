@@ -58,8 +58,8 @@ export const brancheBd = <T extends NestedValue, C extends string>({
             // @ts-expect-error ça me dépasse pour l'instant
             return await target.insert(clefFinale, valeur!);
           } else {
-            // @ts-expect-error ça me dépasse pour l'instant
             return await target.insert(
+              // @ts-expect-error ça me dépasse pour l'instant
               clef as ExtractKeys<Record<C, T>>,
               clefOuValeur,
             );

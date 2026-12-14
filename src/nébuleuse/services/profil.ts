@@ -135,6 +135,7 @@ export class Profil extends ServiceDonnéesAppli<
     services: ServicesNécessairesProfil;
     options: OptionsAppli;
   }) {
+    // @ts-expect-error  À voir...
     super({
       clef: "profil",
       services,

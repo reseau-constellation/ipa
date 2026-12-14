@@ -33,10 +33,12 @@ describe("Rechercher profil", function () {
     >;
 
     before(async () => {
-      ({ fermer, nébuleuses } = await créerNébuleusesTest({
+      ({ fermer, nébuleuses } = await créerNébuleusesTest<
+        Record<string, never>
+      >({
         n: 1,
       }));
-      nébuleuse = nébuleuses[0] as NébuleuseTest;
+      nébuleuse = nébuleuses[0];
 
       idCompte = await nébuleuse.compte.obtIdCompte();
       recherche = rechercherProfilsSelonActivité();
@@ -155,7 +157,9 @@ describe("Rechercher profil", function () {
     >;
 
     before(async () => {
-      ({ fermer, nébuleuses } = await créerNébuleusesTest({
+      ({ fermer, nébuleuses } = await créerNébuleusesTest<
+        Record<string, never>
+      >({
         n: 1,
       }));
       nébuleuse = nébuleuses[0] as NébuleuseTest;
@@ -241,7 +245,9 @@ describe("Rechercher profil", function () {
     >;
 
     before(async () => {
-      ({ fermer, nébuleuses } = await créerNébuleusesTest({
+      ({ fermer, nébuleuses } = await créerNébuleusesTest<
+        Record<string, never>
+      >({
         n: 1,
       }));
       nébuleuse = nébuleuses[0];
@@ -326,7 +332,9 @@ describe("Rechercher profil", function () {
     >;
 
     before(async () => {
-      ({ fermer, nébuleuses } = await créerNébuleusesTest({
+      ({ fermer, nébuleuses } = await créerNébuleusesTest<
+        Record<string, never>
+      >({
         n: 1,
       }));
       nébuleuse = nébuleuses[0] as NébuleuseTest;

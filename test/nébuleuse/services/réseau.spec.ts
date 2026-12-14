@@ -58,7 +58,9 @@ describe("Réseau", function () {
     let idsComptes: string[];
 
     before(async () => {
-      ({ nébuleuses, fermer } = await créerNébuleusesTest({ n: 3 }));
+      ({ nébuleuses, fermer } = await créerNébuleusesTest<
+        Record<string, never>
+      >({ n: 3 }));
 
       idsLibp2p = await Promise.all(
         nébuleuses.map((c) => c.compte.obtIdLibp2p()),
@@ -174,7 +176,9 @@ describe("Réseau", function () {
     let idsComptes: string[];
 
     before(async () => {
-      ({ nébuleuses, fermer } = await créerNébuleusesTest({ n: 3 }));
+      ({ nébuleuses, fermer } = await créerNébuleusesTest<
+        Record<string, never>
+      >({ n: 3 }));
 
       idsDispositifs = await Promise.all(
         nébuleuses.map((c) => c.compte.obtIdDispositif()),
@@ -279,7 +283,9 @@ describe("Réseau", function () {
     let idsComptes: string[];
 
     before(async () => {
-      ({ nébuleuses, fermer } = await créerNébuleusesTest({
+      ({ nébuleuses, fermer } = await créerNébuleusesTest<
+        Record<string, never>
+      >({
         n: 2,
         persistante: true,
       }));
@@ -601,10 +607,13 @@ describe("Réseau", function () {
     }
 
     before(async () => {
-      ({ nébuleuses, fermer } = await créerNébuleusesTest({
+      ({ nébuleuses, fermer } = await créerNébuleusesTest<
+        Record<string, never>
+      >({
         n: 3,
         services: {
           confianceTest: ({ options, services }) =>
+            // @ts-expect-error  À voir...
             new ServiceConfianceTest({ options, services }),
         },
       }));
@@ -803,7 +812,9 @@ describe("Réseau", function () {
 
     describe("requête du nouveau dispositif", async () => {
       before(async () => {
-        ({ nébuleuses, fermer } = await créerNébuleusesTest({ n: 3 }));
+        ({ nébuleuses, fermer } = await créerNébuleusesTest<
+          Record<string, never>
+        >({ n: 3 }));
 
         idsDispositifs = await Promise.all(
           nébuleuses.map((c) => c.compte.obtIdDispositif()),
@@ -928,7 +939,9 @@ describe("Réseau", function () {
 
     describe("requête du compte existant", async () => {
       before(async () => {
-        ({ nébuleuses, fermer } = await créerNébuleusesTest({ n: 3 }));
+        ({ nébuleuses, fermer } = await créerNébuleusesTest<
+          Record<string, never>
+        >({ n: 3 }));
 
         idsDispositifs = await Promise.all(
           nébuleuses.map((c) => c.compte.obtIdDispositif()),
@@ -1193,6 +1206,7 @@ describe("Réseau", function () {
       destinataires: Nébuleuse[];
     }) => {
       const idsLibp2pDestinataires: string[] = await Promise.all(
+        // @ts-expect-error  À voir...
         destinataires.map((d) => d.compte.obtIdLibp2p()),
       );
       const idsLibp2pNonDestinataires = idsLibp2p.filter(
@@ -1219,7 +1233,9 @@ describe("Réseau", function () {
 
     describe("envoie simple", function () {
       before(async () => {
-        ({ nébuleuses, fermer } = await créerNébuleusesTest({ n: 3 }));
+        ({ nébuleuses, fermer } = await créerNébuleusesTest<
+          Record<string, never>
+        >({ n: 3 }));
 
         idsLibp2p = await Promise.all(
           nébuleuses.map(async (c) => await c.compte.obtIdLibp2p()),
@@ -1345,7 +1361,9 @@ describe("Réseau", function () {
 
     describe("envoie dispositifs multiples", async () => {
       beforeEach(async () => {
-        ({ nébuleuses, fermer } = await créerNébuleusesTest({ n: 3 }));
+        ({ nébuleuses, fermer } = await créerNébuleusesTest<
+          Record<string, never>
+        >({ n: 3 }));
 
         idsLibp2p = await Promise.all(
           nébuleuses.map(async (c) => await c.compte.obtIdLibp2p()),
@@ -1487,7 +1505,9 @@ describe("Réseau", function () {
       "/nébuleuse/compte/orbitdb/zdpuAsiATt21PFpiHj8qLX7X7kN3bgozZmhEVswGncZYVHidX";
 
     before(async () => {
-      ({ nébuleuses, fermer } = await créerNébuleusesTest({ n: 3 }));
+      ({ nébuleuses, fermer } = await créerNébuleusesTest<
+        Record<string, never>
+      >({ n: 3 }));
 
       idsComptes = await Promise.all(
         nébuleuses.map(async (c) => await c.compte.obtIdCompte()),
@@ -1833,7 +1853,9 @@ describe("Réseau", function () {
     let idsComptes: string[];
 
     before(async () => {
-      ({ nébuleuses, fermer } = await créerNébuleusesTest({ n: 3 }));
+      ({ nébuleuses, fermer } = await créerNébuleusesTest<
+        Record<string, never>
+      >({ n: 3 }));
 
       idsComptes = await Promise.all(
         nébuleuses.map(async (c) => await c.compte.obtIdCompte()),
