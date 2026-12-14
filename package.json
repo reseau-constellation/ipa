@@ -94,7 +94,7 @@
     "@chriscdn/promise-semaphore": "^4.0.2",
     "@constl/bohr-db": "^2.3.2",
     "@constl/interface": "1.1.2",
-    "@constl/mandataire": "^3.3.3",
+    "@constl/mandataire": "^3.3.5",
     "@constl/utils-ipa": "3.2.0",
     "@e965/xlsx": "^0.20.3",
     "@helia/bitswap": "^4.0.22",

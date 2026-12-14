@@ -214,8 +214,8 @@ importers:
         specifier: 1.1.2
         version: 1.1.2
       '@constl/mandataire':
-        specifier: ^3.3.3
-        version: 3.3.3
+        specifier: ^3.3.5
+        version: 3.3.5
       '@constl/utils-ipa':
         specifier: 3.2.0
         version: 3.2.0
@@ -1107,8 +1107,8 @@ packages:
     resolution: {integrity: sha512-XE/leQ9kJrR12shryt88L3mDQP4rpm2MSUPhwP0loVqYIhV/wIilpjMwF/1cSM1A5e6C1lZYzb1VK8zeJyWcKQ==}
     engines: {node: '>=20'}
 
-  '@constl/mandataire@3.3.3':
-    resolution: {integrity: sha512-Liy0oxJ6WMBrimxLR29LImoubgfRWxW7FhVwsrB3aUQlJ2vIvJzT9Fyxdj4DHdGCOzE9bf8c7WkP/IWGLDr0bQ==}
+  '@constl/mandataire@3.3.5':
+    resolution: {integrity: sha512-JnBAF9D5+hOOFhN3Hx6dXk2gj43JkJi1wxxKuvmGwyRt/Mt+yEhaG04osQSttnIt8mzTUNTlMJMNPNJLxBn1tQ==}
 
   '@constl/utils-ipa@3.2.0':
     resolution: {integrity: sha512-vpu5x6pNtDMg5D9GxdpqxFruMUofljxtcLVBi2nakMQIlqqJsdP6ttUpO4LfjFq/mbj8x6+sepCIA3r45IgEvQ==}
@@ -8856,8 +8856,9 @@ snapshots:
     dependencies:
       genversion: 3.2.0
 
-  '@constl/mandataire@3.3.3':
+  '@constl/mandataire@3.3.5':
     dependencies:
+      '@chriscdn/promise-semaphore': 4.0.2(patch_hash=56485bc386c17e3fae3c8aaf1873f0bc0a508314079e3eb955fe37f8747068d8)
       events: 3.3.0
       tiny-typed-emitter: 2.1.0
       uuid: 14.0.3
