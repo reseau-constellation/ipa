@@ -58,7 +58,6 @@ import type { OptionsServiceHélia } from "./services/hélia.ts";
 import type { PartielRécursif } from "@constl/interface";
 import { BrowserLevel } from 'browser-level';
 import JSZip from "jszip";
-import { zip } from 'zip-a-folder';
 import { fileSave } from "browser-fs-access";
 import { join } from "path";
 
@@ -221,6 +220,8 @@ export class Nébuleuse<
       await fileSave(contenu, { fileName: fichier || `${this.options.nomAppli}.zip` });
     }
     else {
+      const { zip } = await import('zip-a-folder');
+
       const dossier = await this.services.dossier.dossier()
       
       if (!fichier) {
