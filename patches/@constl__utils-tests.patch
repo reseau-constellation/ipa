@@ -1,0 +1,56 @@
+diff --git a/dist/relai/bin.js b/dist/relai/bin.js
+index 6f1b356f17347485caa723f71c4c74077ad4d9f9..abe6e6dc14b32b3aaac66f4462a7f652dffbca8c 100644
+--- a/dist/relai/bin.js
++++ b/dist/relai/bin.js
+@@ -78,21 +78,20 @@ for (const sujet of JSON.parse(process.env.SUJETS_RELAI || "[]")) {
+ }
+ relai.addEventListener("peer:connect", async (event) => {
+     if (bavard)
+-        console.log("peer:connect", event.detail);
++        console.log("relai:peer:connect", event.detail);
+ });
+ relai.addEventListener("peer:discovery", async (event) => {
+     if (bavard)
+-        console.log("peer:discovery", event.detail);
++        console.log("relai:peer:discovery", event.detail);
+ });
+ relai.addEventListener("peer:disconnect", async (event) => {
+     if (bavard)
+-        if (bavard)
+-            console.log("peer:disconnect", event.detail);
++        console.log("relai:peer:disconnect", event.detail);
+     relai.peerStore.delete(event.detail);
+ });
+ if (bavard) {
+-    console.log("id relai : ", relai.peerId.toString());
+-    console.log("p2p addr : ", relai.getMultiaddrs().map((ma) => ma.toString()));
++    console.log("relai:id : ", relai.peerId.toString());
++    console.log("relai:adr-p2p : ", relai.getMultiaddrs().map((ma) => ma.toString()));
+ }
+ // génère une adresse prédéterminée : /ip4/127.0.0.1/tcp/54321/ws/p2p/12D3KooWAJjbRkp8FPF5MKgMU53aUTxWkqvDrs4zc1VMbwRwfsbE
+ //# sourceMappingURL=bin.js.map
+\ No newline at end of file
+diff --git a/dist/relai/relai.js b/dist/relai/relai.js
+index e04b923af245aadab73d081b6be844e72468c71b..baa7ecfb78c2f1d1220dcdf3021427391a0030e8 100644
+--- a/dist/relai/relai.js
++++ b/dist/relai/relai.js
+@@ -11,6 +11,7 @@ export const lancerRelai = async ({ portDéfautRelai, clefPrivéeRelai, sujetsRe
+     const relai = execa({
+         env: {
+             ...process.env,
++            BAVARD: true,
+             PORT_DÉFAUT_RELAI: portDéfautRelai,
+             CLEF_PRIVÉE_RELAI: clefPrivéeRelai,
+             SUJETS_RELAI: JSON.stringify(sujetsRelai || []),
+diff --git a/src/relai/relai.ts b/src/relai/relai.ts
+index ba222d63525062547726cb95ebc615262b7b1624..f5668a94f6624d27e092d4f707c2cbb1089828d6 100644
+--- a/src/relai/relai.ts
++++ b/src/relai/relai.ts
+@@ -23,6 +23,7 @@ export const lancerRelai = async ({
+   const relai = execa({
+     env: {
+       ...process.env,
++      BAVARD: true,
+       PORT_DÉFAUT_RELAI: portDéfautRelai,
+       CLEF_PRIVÉE_RELAI: clefPrivéeRelai,
+       SUJETS_RELAI: JSON.stringify(sujetsRelai || []),
