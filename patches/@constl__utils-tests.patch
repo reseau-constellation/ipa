@@ -1,8 +1,8 @@
 diff --git a/dist/relai/bin.js b/dist/relai/bin.js
-index 6f1b356f17347485caa723f71c4c74077ad4d9f9..abe6e6dc14b32b3aaac66f4462a7f652dffbca8c 100644
+index 6f1b356f17347485caa723f71c4c74077ad4d9f9..ce7eacf0220c2b84466fd6002fa9fef44d491622 100644
 --- a/dist/relai/bin.js
 +++ b/dist/relai/bin.js
-@@ -78,21 +78,20 @@ for (const sujet of JSON.parse(process.env.SUJETS_RELAI || "[]")) {
+@@ -78,21 +78,24 @@ for (const sujet of JSON.parse(process.env.SUJETS_RELAI || "[]")) {
  }
  relai.addEventListener("peer:connect", async (event) => {
      if (bavard)
@@ -21,6 +21,10 @@ index 6f1b356f17347485caa723f71c4c74077ad4d9f9..abe6e6dc14b32b3aaac66f4462a7f652
 +        console.log("relai:peer:disconnect", event.detail);
      relai.peerStore.delete(event.detail);
  });
++relai.services.pubsub.addEventListener("subscription-change", ({ detail: { peerId, subscriptions }})=>{
++    const ppd = subscriptions.filter(s=>s.topic === "constellation._peer-discovery._p2p._pubsub")
++    if (ppd.length) console.log("relai:pubsub:subscription-change", peerId.toString(), ppd)
++});
  if (bavard) {
 -    console.log("id relai : ", relai.peerId.toString());
 -    console.log("p2p addr : ", relai.getMultiaddrs().map((ma) => ma.toString()));

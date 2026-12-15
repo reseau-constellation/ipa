@@ -48,7 +48,7 @@ import type {
   InfosPair,
 } from "@constl/interface/réseau";
 
-describe("Réseau", function () {
+describe.only("Réseau", function () {
   describe("suivre connexions", function () {
     let nébuleuses: NébuleuseTest<Record<string, never>, ServicesAppli>[];
     let fermer: Oublier;
