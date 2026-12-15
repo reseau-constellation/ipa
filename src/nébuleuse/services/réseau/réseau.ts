@@ -79,6 +79,7 @@ import type {
   RequêteRejoindreCompte,
   InvitationRejoindreCompte,
 } from "@constl/interface/réseau";
+import { SUJETS_PUBSUB_DÉCOUVERTE_PAIRS } from "../libp2p/index.ts";
 
 export const estInfosComplètesPair = (
   pair: InfosPair,
@@ -211,7 +212,15 @@ export class ServiceRéseau extends ServiceDonnéesAppli<
     const orbite = this.service("orbite");
 
     const signal = this.signaleurArrêt.signal;
-
+    const monLibp2p = libp2p.peerId.toString();
+    
+    libp2p.services.pubsub.addEventListener("subscription-change", ({ detail: { peerId, subscriptions }})=>{
+      const souscrits = libp2p.services.pubsub.getSubscribers(SUJETS_PUBSUB_DÉCOUVERTE_PAIRS[0])
+      console.log("pubsub:subscription-change", monLibp2p, peerId.toString(), subscriptions, souscrits)
+    })
+    libp2p.services.pubsub.addEventListener("message", ({detail})=>{
+      console.log("pubsub:message", monLibp2p, "de", detail.type === "signed" ? detail.from.toString(): undefined, detail.topic, new TextDecoder().decode(detail.data))
+    })
     const oublierReconnecteur = await this.lancerReconnecteur();
 
     const traiterIdentitéCompte = async ({

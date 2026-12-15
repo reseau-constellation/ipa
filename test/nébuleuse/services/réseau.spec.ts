@@ -613,7 +613,6 @@ describe("Réseau", function () {
         n: 3,
         services: {
           confianceTest: ({ options, services }) =>
-            // @ts-expect-error  À voir...
             new ServiceConfianceTest({ options, services }),
         },
       }));
@@ -758,6 +757,7 @@ describe("Réseau", function () {
       idsLibp2p = await Promise.all(
         nébuleuses.map((c) => c.compte.obtIdLibp2p()),
       );
+      console.log({idsComptes, idsLibp2p})
     });
 
     after(async () => {
