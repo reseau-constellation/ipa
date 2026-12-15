@@ -780,6 +780,7 @@ describe.only("Réseau", function () {
         );
 
         expect(connexions.map((c) => c.pair)).to.have.members(réf);
+        console.log(monId, "est bien connecté à tout le réseau")
       }
     });
 

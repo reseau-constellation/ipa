@@ -12,6 +12,7 @@ import type { Ping } from "@libp2p/ping";
 import type { ServiceHélia, ServicesNécessairesHélia } from "../hélia.ts";
 import type { ServiceJournal } from "../journal.ts";
 import type { Suivi, Oublier } from "@constl/interface";
+import { SUJETS_PUBSUB_DÉCOUVERTE_PAIRS } from "./config/index.ts";
 
 export type ServicesLibp2pNébuleuse = {
   identify: Identify;
@@ -93,6 +94,8 @@ export class ServiceLibp2p<
     const oublierÉvénements = () => {
       libp2p.removeEventListener("peer:disconnect", déconnecterWebRTC);
     };
+
+    SUJETS_PUBSUB_DÉCOUVERTE_PAIRS.forEach(sujet=>libp2p.services.pubsub.subscribe(sujet))
 
     if (this.estDémarré === false)
       this.estDémarré = {
