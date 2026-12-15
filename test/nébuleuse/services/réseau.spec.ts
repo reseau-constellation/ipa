@@ -1864,7 +1864,7 @@ describe("Réseau", function () {
 
       rechercheComptes = await rechercherProfondeur<CompteRéseau>(({ f }) =>
         nébuleuses[0].réseau.suivreComptesRéseau({
-          f,
+          f: x=>{console.log("comptes réseau", x); return f(x)},
         }),
       );
     });
