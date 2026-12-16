@@ -351,7 +351,6 @@ export class TableauxNuées extends Tableaux {
 
     const fFinale = async () => {
       const { colonnes, données, nomsTableau, nomsVariables, traducs } = info;
-
       if (données) {
         const nomsColonnes: { [idColonne: string]: string } =
           Object.fromEntries(
@@ -360,7 +359,7 @@ export class TableauxNuées extends Tableaux {
                 langues && c.variable && nomsVariables?.[c.variable]
                   ? traduire(nomsVariables[c.variable], langues) || c.id
                   : c.id;
-              return [c, nomVar];
+              return [c.id, nomVar];
             }),
           );
         const documentsMédias: Set<string> = new Set();
@@ -440,12 +439,6 @@ export class TableauxNuées extends Tableaux {
             idTableau,
             f: fSuivreRacine,
           }),
-        f: async (noms: { idVar: string; noms: TraducsTexte }[]) => {
-          info.nomsVariables = Object.fromEntries(
-            noms.map((n) => [n.idVar, n.noms]),
-          );
-          await fFinale();
-        },
         fBranche: async ({
           id,
           fSuivreBranche,
@@ -460,6 +453,12 @@ export class TableauxNuées extends Tableaux {
             idVariable: id,
             f: async (noms) => await fSuivreBranche({ idVar: id, noms }),
           });
+        },
+        f: async (noms: { idVar: string; noms: TraducsTexte }[]) => {
+          info.nomsVariables = Object.fromEntries(
+            noms.map((n) => [n.idVar, n.noms]),
+          );
+          await fFinale();
         },
       });
       fsOublier.push(oublierNomsVariables);

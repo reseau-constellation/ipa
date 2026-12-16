@@ -4696,7 +4696,9 @@ describe("Nuées", function () {
       let idNuée: string;
       let idTableau1: string;
       let idTableau2: string;
+      let idVariable: string;
       let idColFichier: string;
+      let idColAvecVariable: string;
       let idBd: string;
 
       let schéma: SchémaBd;
@@ -4708,10 +4710,16 @@ describe("Nuées", function () {
         idNuée = await constl.nuées.créerNuée();
         idTableau1 = await constl.nuées.ajouterTableau({ idNuée });
         idTableau2 = await constl.nuées.ajouterTableau({ idNuée });
+        idVariable = await constl.variables.créerVariable({ catégorie: "numérique" })
 
         idColFichier = await constl.nuées.tableaux.ajouterColonne({
           idStructure: idNuée,
           idTableau: idTableau1,
+        });
+        idColAvecVariable = await constl.nuées.tableaux.ajouterColonne({
+          idStructure: idNuée,
+          idTableau: idTableau1,
+          idVariable
         });
 
         schéma = await constl.nuées.créerSchémaDeNuée({
@@ -4788,9 +4796,10 @@ describe("Nuées", function () {
             idNuée,
             langues: ["fra"],
             f: si(
-              (x) =>
-                !!x?.tableaux.find((t) => t.nomTableau === nomTableau1)?.données
-                  .length,
+              (x) => {
+                const données = x?.tableaux.find((t) => t.nomTableau === nomTableau1)?.données
+                return Boolean(données?.length && données[0]["Précipitation"])
+              },
             ),
           }),
         );
@@ -4801,14 +4810,17 @@ describe("Nuées", function () {
           éléments: [
             {
               [idColFichier]: idc,
+              [idColAvecVariable]: 123,
             },
           ],
         });
+        await constl.variables.sauvegarderNom({ idVariable, langue: "fra", nom: "Précipitation" })
 
         const données = await pDonnées;
         const réf: DonnéesRangéeTableau[] = [
           {
             [idColFichier]: idc,
+            "Précipitation": 123,
             idBd,
             id: idsÉléments[0],
             auteurs: JSON.stringify([idsComptes[0]]),
