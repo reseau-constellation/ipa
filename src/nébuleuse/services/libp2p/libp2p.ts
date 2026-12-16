@@ -12,6 +12,7 @@ import type { Ping } from "@libp2p/ping";
 import type { ServiceHélia, ServicesNécessairesHélia } from "../hélia.ts";
 import type { ServiceJournal } from "../journal.ts";
 import type { Suivi, Oublier } from "@constl/interface";
+import { SUJETS_PUBSUB_DÉCOUVERTE_PAIRS } from "./config/index.ts";
 
 export type ServicesLibp2pNébuleuse = {
   identify: Identify;
@@ -91,8 +92,24 @@ export class ServiceLibp2p<
     libp2p.addEventListener("peer:disconnect", déconnecterWebRTC);
 
     const oublierÉvénements = () => {
+      clearInterval(chrono)
       libp2p.removeEventListener("peer:disconnect", déconnecterWebRTC);
     };
+    const monId = libp2p.peerId.toString();
+    const chrono = setInterval(()=>{
+      SUJETS_PUBSUB_DÉCOUVERTE_PAIRS.forEach(sujet=>{
+        const souscrits = libp2p.services.pubsub.getSubscribers(sujet)
+        console.log("pubsub:souscrits", monId, {sujet, souscrits: souscrits.map(s=>s.toString())});
+        if (!souscrits.length){
+          console.log("pubsub:souscrits - reconnexion", libp2p.getPeers().map(p=>p.toString()))
+          libp2p.services.pubsub.unsubscribe(sujet)
+          libp2p.services.pubsub.subscribe(sujet)
+          const souscrits = libp2p.services.pubsub.getSubscribers(sujet)
+          console.log("pubsub:souscrits - après reconnexion", monId, {sujet, souscrits: souscrits.map(s=>s.toString())});
+        }
+      })
+    }, 10000)
+    
 
     if (this.estDémarré === false)
       this.estDémarré = {

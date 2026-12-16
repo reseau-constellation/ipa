@@ -170,6 +170,7 @@ export class Nébuleuse<
     };
 
     super({
+      // @ts-expect-error
       services: {
         dossier: serviceDossier(options?.services.dossier),
         journal: serviceJournal(options?.services.journal),

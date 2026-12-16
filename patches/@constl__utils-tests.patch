@@ -1,0 +1,77 @@
+diff --git a/dist/relai/bin.js b/dist/relai/bin.js
+index 6f1b356f17347485caa723f71c4c74077ad4d9f9..eed2026d2b44ed23da31837218299ab2fbf0f398 100644
+--- a/dist/relai/bin.js
++++ b/dist/relai/bin.js
+@@ -61,9 +61,15 @@ const relai = await createLibp2p({
+             },
+         }),
+         pubsub: gossipsub({
++            D: 0,
++            Dlo: 0,
++            Dhi: 0,
++            Dout: 0,
++            doPX: true,
++            ignoreDuplicatePublishError: true,
++            allowPublishToZeroTopicPeers: true,
+             runOnLimitedConnection: true,
+             canRelayMessage: true,
+-            doPX: true,
+             scoreParams: {
+                 // Nécessaire pour les tests - on risque d'avoir beaucoup d'instances
+                 // sur la même adresse IP
+@@ -78,21 +84,24 @@ for (const sujet of JSON.parse(process.env.SUJETS_RELAI || "[]")) {
+ }
+ relai.addEventListener("peer:connect", async (event) => {
+     if (bavard)
+-        console.log("peer:connect", event.detail);
++        console.log("relai:peer:connect", event.detail);
+ });
+ relai.addEventListener("peer:discovery", async (event) => {
+     if (bavard)
+-        console.log("peer:discovery", event.detail);
++        console.log("relai:peer:discovery", event.detail);
+ });
+ relai.addEventListener("peer:disconnect", async (event) => {
+     if (bavard)
+-        if (bavard)
+-            console.log("peer:disconnect", event.detail);
++        console.log("relai:peer:disconnect", event.detail);
+     relai.peerStore.delete(event.detail);
+ });
++relai.services.pubsub.addEventListener("subscription-change", ({ detail: { peerId, subscriptions }})=>{
++    const ppd = subscriptions.filter(s=>s.topic === "constellation._peer-discovery._p2p._pubsub")
++    if (ppd.length) console.log("relai:pubsub:subscription-change", peerId.toString(), ppd)
++});
+ if (bavard) {
+-    console.log("id relai : ", relai.peerId.toString());
+-    console.log("p2p addr : ", relai.getMultiaddrs().map((ma) => ma.toString()));
++    console.log("relai:id : ", relai.peerId.toString());
++    console.log("relai:adr-p2p : ", relai.getMultiaddrs().map((ma) => ma.toString()));
+ }
+ // génère une adresse prédéterminée : /ip4/127.0.0.1/tcp/54321/ws/p2p/12D3KooWAJjbRkp8FPF5MKgMU53aUTxWkqvDrs4zc1VMbwRwfsbE
+ //# sourceMappingURL=bin.js.map
+\ No newline at end of file
+diff --git a/dist/relai/relai.js b/dist/relai/relai.js
+index e04b923af245aadab73d081b6be844e72468c71b..baa7ecfb78c2f1d1220dcdf3021427391a0030e8 100644
+--- a/dist/relai/relai.js
++++ b/dist/relai/relai.js
+@@ -11,6 +11,7 @@ export const lancerRelai = async ({ portDéfautRelai, clefPrivéeRelai, sujetsRe
+     const relai = execa({
+         env: {
+             ...process.env,
++            BAVARD: true,
+             PORT_DÉFAUT_RELAI: portDéfautRelai,
+             CLEF_PRIVÉE_RELAI: clefPrivéeRelai,
+             SUJETS_RELAI: JSON.stringify(sujetsRelai || []),
+diff --git a/src/relai/relai.ts b/src/relai/relai.ts
+index ba222d63525062547726cb95ebc615262b7b1624..f5668a94f6624d27e092d4f707c2cbb1089828d6 100644
+--- a/src/relai/relai.ts
++++ b/src/relai/relai.ts
+@@ -23,6 +23,7 @@ export const lancerRelai = async ({
+   const relai = execa({
+     env: {
+       ...process.env,
++      BAVARD: true,
+       PORT_DÉFAUT_RELAI: portDéfautRelai,
+       CLEF_PRIVÉE_RELAI: clefPrivéeRelai,
+       SUJETS_RELAI: JSON.stringify(sujetsRelai || []),

@@ -79,6 +79,7 @@ import type {
   RequêteRejoindreCompte,
   InvitationRejoindreCompte,
 } from "@constl/interface/réseau";
+import { SUJETS_PUBSUB_DÉCOUVERTE_PAIRS } from "../libp2p/index.ts";
 
 export const estInfosComplètesPair = (
   pair: InfosPair,
@@ -211,7 +212,29 @@ export class ServiceRéseau extends ServiceDonnéesAppli<
     const orbite = this.service("orbite");
 
     const signal = this.signaleurArrêt.signal;
-
+    const monLibp2p = libp2p.peerId.toString();
+    libp2p.addEventListener("peer:connect", ({detail})=>{
+      console.log("peer:connect", monLibp2p, "à", detail.toString())
+    })
+    libp2p.addEventListener("peer:disconnect", ({detail})=>{
+      console.log("peer:disconnect", monLibp2p, "à", detail.toString())
+    })
+    libp2p.addEventListener("peer:discovery", ({detail})=>{
+      console.log("peer:discovery", monLibp2p, "à", detail.id.toString(), detail.multiaddrs.map(ma=>ma.toString()))
+    })
+    libp2p.addEventListener("connection:open", ({detail})=>{
+      console.log("connection:open", monLibp2p, detail.remoteAddr.toString())
+    })
+    libp2p.addEventListener("connection:close", ({detail})=>{
+      console.log("connection:close", monLibp2p, detail.remoteAddr.toString())
+    })
+    libp2p.services.pubsub.addEventListener("subscription-change", ({ detail: { peerId, subscriptions }})=>{
+      const souscrits = libp2p.services.pubsub.getSubscribers(SUJETS_PUBSUB_DÉCOUVERTE_PAIRS[0])
+      if (subscriptions.find(s=>s.topic === SUJETS_PUBSUB_DÉCOUVERTE_PAIRS[0])) console.log("pubsub:subscription-change", monLibp2p, peerId.toString(), subscriptions, souscrits)
+    })
+    libp2p.services.pubsub.addEventListener("message", ({detail})=>{
+      if (detail.topic === SUJETS_PUBSUB_DÉCOUVERTE_PAIRS[0]) console.log("pubsub:message", monLibp2p, "de", detail.type === "signed" ? detail.from.toString(): undefined)
+    })
     const oublierReconnecteur = await this.lancerReconnecteur();
 
     const traiterIdentitéCompte = async ({
