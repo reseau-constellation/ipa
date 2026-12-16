@@ -95,14 +95,17 @@ export class ServiceLibp2p<
       clearInterval(chrono)
       libp2p.removeEventListener("peer:disconnect", déconnecterWebRTC);
     };
-
+    const monId = libp2p.peerId.toString();
     const chrono = setInterval(()=>{
       SUJETS_PUBSUB_DÉCOUVERTE_PAIRS.forEach(sujet=>{
         const souscrits = libp2p.services.pubsub.getSubscribers(sujet)
-        console.log("pubsub:souscrits", {sujet, souscrits: souscrits.map(s=>s.toString())});
+        console.log("pubsub:souscrits", monId, {sujet, souscrits: souscrits.map(s=>s.toString())});
         if (!souscrits.length){
+          console.log("pubsub:souscrits - reconnexion", libp2p.getPeers().map(p=>p.toString()))
           libp2p.services.pubsub.unsubscribe(sujet)
           libp2p.services.pubsub.subscribe(sujet)
+          const souscrits = libp2p.services.pubsub.getSubscribers(sujet)
+          console.log("pubsub:souscrits - après reconnexion", monId, {sujet, souscrits: souscrits.map(s=>s.toString())});
         }
       })
     }, 10000)
