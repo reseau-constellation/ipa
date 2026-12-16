@@ -1,8 +1,25 @@
 diff --git a/dist/relai/bin.js b/dist/relai/bin.js
-index 6f1b356f17347485caa723f71c4c74077ad4d9f9..ce7eacf0220c2b84466fd6002fa9fef44d491622 100644
+index 6f1b356f17347485caa723f71c4c74077ad4d9f9..eed2026d2b44ed23da31837218299ab2fbf0f398 100644
 --- a/dist/relai/bin.js
 +++ b/dist/relai/bin.js
-@@ -78,21 +78,24 @@ for (const sujet of JSON.parse(process.env.SUJETS_RELAI || "[]")) {
+@@ -61,9 +61,15 @@ const relai = await createLibp2p({
+             },
+         }),
+         pubsub: gossipsub({
++            D: 0,
++            Dlo: 0,
++            Dhi: 0,
++            Dout: 0,
++            doPX: true,
++            ignoreDuplicatePublishError: true,
++            allowPublishToZeroTopicPeers: true,
+             runOnLimitedConnection: true,
+             canRelayMessage: true,
+-            doPX: true,
+             scoreParams: {
+                 // Nécessaire pour les tests - on risque d'avoir beaucoup d'instances
+                 // sur la même adresse IP
+@@ -78,21 +84,24 @@ for (const sujet of JSON.parse(process.env.SUJETS_RELAI || "[]")) {
  }
  relai.addEventListener("peer:connect", async (event) => {
      if (bavard)
