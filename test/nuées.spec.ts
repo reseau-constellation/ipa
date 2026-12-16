@@ -4710,7 +4710,9 @@ describe("Nuées", function () {
         idNuée = await constl.nuées.créerNuée();
         idTableau1 = await constl.nuées.ajouterTableau({ idNuée });
         idTableau2 = await constl.nuées.ajouterTableau({ idNuée });
-        idVariable = await constl.variables.créerVariable({ catégorie: "numérique" })
+        idVariable = await constl.variables.créerVariable({
+          catégorie: "numérique",
+        });
 
         idColFichier = await constl.nuées.tableaux.ajouterColonne({
           idStructure: idNuée,
@@ -4719,7 +4721,7 @@ describe("Nuées", function () {
         idColAvecVariable = await constl.nuées.tableaux.ajouterColonne({
           idStructure: idNuée,
           idTableau: idTableau1,
-          idVariable
+          idVariable,
         });
 
         schéma = await constl.nuées.créerSchémaDeNuée({
@@ -4795,12 +4797,12 @@ describe("Nuées", function () {
           constl.nuées.suivreDonnéesExportation({
             idNuée,
             langues: ["fra"],
-            f: si(
-              (x) => {
-                const données = x?.tableaux.find((t) => t.nomTableau === nomTableau1)?.données
-                return Boolean(données?.length && données[0]["Précipitation"])
-              },
-            ),
+            f: si((x) => {
+              const données = x?.tableaux.find(
+                (t) => t.nomTableau === nomTableau1,
+              )?.données;
+              return Boolean(données?.length && données[0]["Précipitation"]);
+            }),
           }),
         );
 
@@ -4814,13 +4816,17 @@ describe("Nuées", function () {
             },
           ],
         });
-        await constl.variables.sauvegarderNom({ idVariable, langue: "fra", nom: "Précipitation" })
+        await constl.variables.sauvegarderNom({
+          idVariable,
+          langue: "fra",
+          nom: "Précipitation",
+        });
 
         const données = await pDonnées;
         const réf: DonnéesRangéeTableau[] = [
           {
             [idColFichier]: idc,
-            "Précipitation": 123,
+            Précipitation: 123,
             idBd,
             id: idsÉléments[0],
             auteurs: JSON.stringify([idsComptes[0]]),
