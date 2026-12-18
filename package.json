@@ -181,5 +181,5 @@
     "wherearewe": "^2.0.1",
     "zip-a-folder": "^7.4.1"
   },
-  "packageManager": "pnpm@12.26.0"
+  "packageManager": "pnpm@12.30.1"
 }
