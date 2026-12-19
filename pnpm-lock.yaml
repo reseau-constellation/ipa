@@ -338,7 +338,7 @@ importers:
         version: 3.0.2
       '@noble/hashes':
         specifier: ^2.5.0
-        version: 2.5.0
+        version: 2.5.1
       '@orbitdb/core':
         specifier: 4.0.4
         version: 4.0.4(patch_hash=2ae818559660a603e7ad421fa6cbea30c805a5b1e78d1e329fee318a4318919d)
@@ -2171,6 +2171,10 @@ packages:
 
   '@noble/hashes@2.5.0':
     resolution: {integrity: sha512-SJV8dKyHXdSX3YveupF9LGoP5fzCZVsB0uC9m30zc0b3/K6yElQq4VKAaCnw06yr2/sznoE7FrBBFRVtiUi7nA==}
+    engines: {node: '>= 20.19.0'}
+
+  '@noble/hashes@2.5.1':
+    resolution: {integrity: sha512-mhnBGOEFngMqupzVZ3fN0kiDrb5SMM9mXnG3FE4FlUSR+wRlaUr1P5GGvTc7aaiZfW5ZtDwPMILuy7IyNpIE4g==}
     engines: {node: '>= 20.19.0'}
 
   '@node-datachannel/android-arm64@0.33.7':
@@ -9846,7 +9850,7 @@ snapshots:
     dependencies:
       '@libp2p/interface': 3.4.0
       '@noble/curves': 2.5.0
-      '@noble/hashes': 2.5.0
+      '@noble/hashes': 2.5.1
       multiformats: 14.0.8
       protons-runtime: 7.1.2
       uint8arraylist: 3.0.2
@@ -10007,7 +10011,7 @@ snapshots:
     dependencies:
       '@libp2p/crypto': 5.2.1
       '@libp2p/interface': 3.4.0
-      '@noble/hashes': 2.5.0
+      '@noble/hashes': 2.5.1
       asn1js: 4.1.0
       interface-datastore: 10.0.1
       multiformats: 14.0.8
@@ -10061,7 +10065,7 @@ snapshots:
       '@libp2p/utils': 7.4.7
       '@noble/ciphers': 2.5.0
       '@noble/curves': 2.5.0
-      '@noble/hashes': 2.5.0
+      '@noble/hashes': 2.5.1
       protons-runtime: 7.1.2
       uint8arraylist: 3.0.2
       uint8arrays: 6.1.1
@@ -10439,6 +10443,8 @@ snapshots:
       '@noble/hashes': 2.5.0
 
   '@noble/hashes@2.5.0': {}
+
+  '@noble/hashes@2.5.1': {}
 
   '@node-datachannel/android-arm64@0.33.7':
     optional: true
