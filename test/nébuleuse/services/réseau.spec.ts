@@ -613,7 +613,6 @@ describe("Réseau", function () {
         n: 3,
         services: {
           confianceTest: ({ options, services }) =>
-            // @ts-expect-error  À voir...
             new ServiceConfianceTest({ options, services }),
         },
       }));
@@ -758,6 +757,7 @@ describe("Réseau", function () {
       idsLibp2p = await Promise.all(
         nébuleuses.map((c) => c.compte.obtIdLibp2p()),
       );
+      console.log({idsComptes, idsLibp2p})
     });
 
     after(async () => {
@@ -780,6 +780,7 @@ describe("Réseau", function () {
         );
 
         expect(connexions.map((c) => c.pair)).to.have.members(réf);
+        console.log(monId, "est bien connecté à tout le réseau")
       }
     });
 
@@ -1863,7 +1864,7 @@ describe("Réseau", function () {
 
       rechercheComptes = await rechercherProfondeur<CompteRéseau>(({ f }) =>
         nébuleuses[0].réseau.suivreComptesRéseau({
-          f,
+          f: x=>{console.log("comptes réseau", x); return f(x)},
         }),
       );
     });
